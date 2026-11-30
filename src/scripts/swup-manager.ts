@@ -7,6 +7,7 @@ import { widgetConfigs } from "../config";
 import { initLinkPreloading } from "../utils/navigation-utils";
 import { SWUP_SELECTORS } from "./core/swup-config";
 import { SwupHooksManager } from "./core/swup-hooks";
+import { setupKaomojiOnDOMReady } from "./effects/kaomoji-effect";
 import { setupSakuraOnDOMReady } from "./effects/sakura-effect";
 import {
 	destroyTransitionEffect,
@@ -64,8 +65,9 @@ export class SwupManager {
 
 		await this.initPanelHandler();
 
-		// 设置 Sakura 特效
+		// 设置特效（樱花与颜文字互不依赖）
 		this.setupSakura();
+		this.setupKaomoji();
 
 		// 初始化 Swup 钩子
 		this.initSwupHooks();
@@ -99,6 +101,13 @@ export class SwupManager {
 	 */
 	private setupSakura(): void {
 		setupSakuraOnDOMReady(widgetConfigs);
+	}
+
+	/**
+	 * 设置颜文字点击特效
+	 */
+	private setupKaomoji(): void {
+		setupKaomojiOnDOMReady(widgetConfigs);
 	}
 
 	/**

@@ -432,7 +432,8 @@ export interface SidebarLayoutConfig {
 }
 
 export interface SakuraConfig {
-	enable: boolean;
+	enable: boolean; // 功能总开关，关闭后设置面板里也不显示
+	defaultEnabled: boolean; // 访客首次访问时的默认状态，之后以 localStorage 为准
 	switchable?: boolean;
 	sakuraNum: number;
 	limitTimes: number;
@@ -457,6 +458,17 @@ export interface SakuraConfig {
 		fadeSpeed: number; // 消失速度
 	};
 	zIndex: number; // 层级，确保樱花在合适的层级显示
+}
+
+export interface KaomojiConfig {
+	enable: boolean; // 功能总开关，关闭后设置面板里也不显示
+	defaultEnabled: boolean; // 访客首次访问时的默认状态，之后以 localStorage 为准
+	switchable?: boolean;
+	items?: string[]; // 自定义颜文字列表，留空则用内置列表
+	maxCount: number; // 同时存在的最大数量
+	fontSize: number; // 字号（px）
+	duration: number; // 动画时长（ms）
+	zIndex: number; // 层级，确保浮层盖在正文上但不拦截点击
 }
 
 export interface FullscreenWallpaperConfig {

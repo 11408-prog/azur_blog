@@ -231,6 +231,7 @@ export const en: Translation = {
 	[Key.bannerTitle]: "Banner Title",
 	[Key.bannerCarousel]: "Banner Carousel",
 	[Key.sakuraEffect]: "Sakura Effect",
+	[Key.kaomojiEffect]: "Kaomoji Effect",
 	[Key.effectsSettings]: "Effects",
 	[Key.postListLayout]: "Post Layout",
 	[Key.postListLayoutList]: "List",

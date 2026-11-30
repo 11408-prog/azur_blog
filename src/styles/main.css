@@ -190,7 +190,7 @@ html {
   /* 导航栏相关浮动面板的过渡禁用 */
   .is-theme-transitioning .dropdown-content,
   .is-theme-transitioning .float-panel,
-  .is-theme-transitioning #display-setting,
+  .is-theme-transitioning :is(#display-setting, #advanced-setting),
   .is-theme-transitioning #nav-menu-panel,
   .is-theme-transitioning #translate-panel,
   .is-theme-transitioning #mobile-toc-panel,

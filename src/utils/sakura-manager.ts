@@ -1,3 +1,4 @@
+import { withBase } from "../config";
 import type { SakuraConfig } from "../types/config";
 
 // 樱花对象类
@@ -210,18 +211,24 @@ export class SakuraManager {
 		}
 		this.isInitializing = true;
 
-		// 创建图片对象
+		// 创建图片对象：先绑事件再设 src，避免缓存命中时事件丢失
 		this.img = new Image();
-		this.img.src = "/sakura.webp"; // 使用樱花图片
 
 		try {
 			// 等待图片加载完成
 			await new Promise<void>((resolve, reject) => {
-				if (this.img) {
-					this.img.onload = () => resolve();
-					this.img.onerror = () =>
-						reject(new Error("Failed to load sakura image"));
+				if (!this.img) {
+					reject(new Error("Sakura image is unavailable"));
+					return;
 				}
+				this.img.onload = () => resolve();
+				this.img.onerror = () =>
+					reject(new Error("Failed to load sakura image"));
+				if (this.img.complete && this.img.naturalWidth > 0) {
+					resolve();
+					return;
+				}
+				this.img.src = withBase("/sakura.webp");
 			});
 
 			this.createCanvas();
