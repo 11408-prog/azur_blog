@@ -10,8 +10,8 @@
  *       所以不能"保留原图 + 新增 webp"，必须替换（原图备份到项目外）。
  *
  * 用法（在项目根目录执行）：
- *   node tools-convert-albums.mjs            # 真正执行：备份 + 转换 + 替换
- *   node tools-convert-albums.mjs --dry-run  # 只统计，不改动任何文件
+ *   node 脚本/tools-convert-albums.mjs            # 真正执行：备份 + 转换 + 替换
+ *   node 脚本/tools-convert-albums.mjs --dry-run  # 只统计，不改动任何文件
  *
  * 回滚：把备份目录里的图片拷回 public/images/albums/<相册名>/ 即可。
  */
@@ -21,8 +21,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-// 脚本位于 <项目根>/tools-convert-albums.mjs，所以项目根就是它所在目录
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// 脚本位于 <项目根>/脚本/tools-convert-albums.mjs，所以项目根是它所在目录的上一级
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ALBUM_ROOT = path.join(ROOT, "public", "images", "albums");
 // 备份放到项目外（工作区根目录），避免被打进 dist
 const BACKUP_ROOT = path.join(
