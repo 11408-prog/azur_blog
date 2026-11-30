@@ -8,13 +8,14 @@ REM  made a launcher silently overwrite its own script.
 REM -----------------------------------------------------------------
 
 chcp 65001 >nul
-cd /d "%~dp0"
+REM This file lives in a subfolder. Work from the project root instead.
+cd /d "%~dp0.."
 setlocal
 
 REM Sanity check: a healthy script is well over 10 KB. Anything tiny means
 REM it got clobbered, so shout instead of failing in silence.
 set "PS1SIZE=0"
-for %%F in ("deploy-pages.ps1") do set "PS1SIZE=%%~zF"
+for %%F in ("%~dp0deploy-pages.ps1") do set "PS1SIZE=%%~zF"
 if %PS1SIZE% LSS 8000 (
     echo.
     echo   PROBLEM: deploy-pages.ps1 is only %PS1SIZE% bytes.
@@ -32,7 +33,7 @@ echo   Mizuki Blog - Deploy to GitHub Pages
 echo   launching deploy-pages.ps1
 echo.
 
-"%PS%" -NoProfile -ExecutionPolicy Bypass -File "deploy-pages.ps1" %*
+"%PS%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0deploy-pages.ps1" %*
 
 echo.
 echo   --------------------------------------------------

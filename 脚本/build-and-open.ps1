@@ -65,7 +65,11 @@ $C = @{
 	Accent  = "Magenta"
 }
 
-Set-Location $PSScriptRoot
+# This script lives in <project root>/scripts-folder/, so the project root is
+# its parent. Every path below MUST use $Root - $PSScriptRoot would point at
+# the scripts folder itself.
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
 $env:ENABLE_CONTENT_SYNC = "false"
 
 # Invoke-WebRequest prints a progress bar that floods the screen. Silence it.
@@ -105,7 +109,7 @@ Write-Host "  ============================================================" -For
 Write-Host "    MIZUKI BLOG" -NoNewline -ForegroundColor $C.Accent
 Write-Host "  -  Build and Open" -ForegroundColor $C.Title
 Write-Host "  ============================================================" -ForegroundColor $C.Banner
-Write-Host "    Path  $PSScriptRoot" -ForegroundColor $C.Dim
+Write-Host "    Path  $Root" -ForegroundColor $C.Dim
 if ($Dev) { Write-Host "    Mode  Development (hot reload)" -ForegroundColor $C.Value }
 elseif ($PreviewOnly) { Write-Host "    Mode  Preview existing dist" -ForegroundColor $C.Value }
 elseif ($KeepCache) { Write-Host "    Mode  Build (incremental)" -ForegroundColor $C.Value }
@@ -169,7 +173,7 @@ else {
 if (-not ($Dev -or $PreviewOnly)) {
 	Step "Building (about a minute)"
 
-	$logFile = Join-Path $PSScriptRoot "build.log"
+	$logFile = Join-Path $Root "build.log"
 	Remove-Item -Force $logFile -ErrorAction SilentlyContinue
 
 	# Route through cmd so notes Astro writes to stderr (e.g. an album missing

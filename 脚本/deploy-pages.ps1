@@ -9,7 +9,7 @@
         -> git commit -> push to gh-pages of the azur_blog repo -> confirm
 
     Publishing is incremental. The history of what was uploaded last time is kept
-    in .publish-git (next to this script, git-ignored), so a normal deploy only
+    in .publish-git (project root, git-ignored), so a normal deploy only
     uploads the files that changed - usually a few MB instead of the whole site.
     Use -Fresh to throw that history away and start over.
 
@@ -24,9 +24,9 @@
 
     2. The git credential helper is unusable here: git shells out to sh.exe to
        run it, and sh.exe cannot create its signal pipe. We therefore skip the
-       helper: the token is read from -Token or from the .deploy-token file next
-       to this script, and handed to git as an Authorization header. It stays in
-       memory only - never printed, never written anywhere else.
+       helper: the token is read from -Token or from the .deploy-token file in
+       the project root, and handed to git as an Authorization header. It stays
+       in memory only - never printed, never written anywhere else.
 
     3. GitHub Pages builds this repository with Jekyll in legacy mode, and
        Jekyll silently drops every directory whose name starts with an
@@ -93,7 +93,11 @@ $C = @{
 	Accent  = "Magenta"
 }
 
-Set-Location $PSScriptRoot
+# This script lives in <project root>/scripts-folder/, so the project root is
+# its parent. Every path below MUST use $Root - $PSScriptRoot would point at
+# the scripts folder itself.
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
 $env:ENABLE_CONTENT_SYNC = "false"
 $ProgressPreference = "SilentlyContinue"
 
@@ -103,10 +107,10 @@ try {
 }
 catch { }
 
-$DistDir = Join-Path $PSScriptRoot "dist"
-$PubDir = Join-Path $PSScriptRoot ".publish"
+$DistDir = Join-Path $Root "dist"
+$PubDir = Join-Path $Root ".publish"
 # Publish history. Kept outside .publish because .publish is wiped on every run.
-$GitDir = Join-Path $PSScriptRoot ".publish-git"
+$GitDir = Join-Path $Root ".publish-git"
 $HeartbeatSeconds = 10
 
 function Step($msg) {
@@ -228,7 +232,7 @@ Write-Host "  ============================================================" -For
 Write-Host "    MIZUKI BLOG" -NoNewline -ForegroundColor $C.Accent
 Write-Host "  -  Deploy to GitHub Pages" -ForegroundColor $C.Title
 Write-Host "  =============================================================" -ForegroundColor $C.Banner
-Write-Host "    Path    $PSScriptRoot" -ForegroundColor $C.Dim
+Write-Host "    Path    $Root" -ForegroundColor $C.Dim
 Write-Host "    Target  $Repo" -ForegroundColor $C.Dim
 Write-Host "    Branch  $Branch" -ForegroundColor $C.Dim
 if ($DryRun) {
@@ -286,7 +290,7 @@ Step "Reading GitHub credentials"
 
 $credUser = "11408-prog"
 $credToken = $null
-$tokenFile = Join-Path $PSScriptRoot ".deploy-token"
+$tokenFile = Join-Path $Root ".deploy-token"
 
 if ($Token) {
 	$credToken = $Token.Trim()
@@ -387,7 +391,7 @@ else {
 	Step "Cleaning previous output"
 	Remove-Item -Recurse -Force $DistDir -ErrorAction SilentlyContinue
 	# The image cache is what makes a replaced picture stay old forever.
-	Remove-Item -Recurse -Force (Join-Path $PSScriptRoot "node_modules\.astro") -ErrorAction SilentlyContinue
+	Remove-Item -Recurse -Force (Join-Path $Root "node_modules\.astro") -ErrorAction SilentlyContinue
 	Ok "Removed dist and node_modules\.astro"
 }
 
@@ -397,7 +401,7 @@ else {
 if (-not $NoBuild) {
 	Step "Building (about a minute)"
 
-	$logFile = Join-Path $PSScriptRoot "build.log"
+	$logFile = Join-Path $Root "build.log"
 	Remove-Item -Force $logFile -ErrorAction SilentlyContinue
 
 	# Route through cmd so notes Astro writes to stderr stay plain text.
@@ -431,7 +435,7 @@ else {
 # it is a separate step in the npm build chain that we cannot call directly.
 Step "Building the search index"
 
-$pagefindCmd = Join-Path $PSScriptRoot "node_modules\.bin\pagefind.cmd"
+$pagefindCmd = Join-Path $Root "node_modules\.bin\pagefind.cmd"
 $pagefindOut = Join-Path $DistDir "pagefind"
 if (Test-Path $pagefindCmd) {
 	cmd /c "`"$pagefindCmd`" --site dist 2>&1" | Select-Object -Last 8

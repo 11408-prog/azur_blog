@@ -9,7 +9,8 @@ REM  Careful: never put a bare > or < inside an echoed message.
 REM  cmd treats those as redirection operators.
 REM ================================================================
 
-cd /d "%~dp0"
+REM This file lives in a subfolder. Work from the project root instead.
+cd /d "%~dp0.."
 
 echo ========================================
 echo        Mizuki Deploy Script
@@ -19,14 +20,14 @@ echo.
 REM ========================================
 REM Sanity check the PowerShell engine
 REM ========================================
-if not exist "deploy-pages.ps1" (
-    echo [ERROR] deploy-pages.ps1 not found in this folder.
+if not exist "%~dp0deploy-pages.ps1" (
+    echo [ERROR] deploy-pages.ps1 not found next to this launcher.
     pause
     exit /b 1
 )
 
 set "PS1SIZE=0"
-for %%F in ("deploy-pages.ps1") do set "PS1SIZE=%%~zF"
+for %%F in ("%~dp0deploy-pages.ps1") do set "PS1SIZE=%%~zF"
 if %PS1SIZE% LSS 8000 (
     echo [ERROR] deploy-pages.ps1 is only %PS1SIZE% bytes. It looks damaged.
     pause
@@ -56,7 +57,7 @@ echo.
 set "BUILD_ARG="
 if "%SKIP_BUILD%"=="1" set "BUILD_ARG=-NoBuild"
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "deploy-pages.ps1" %BUILD_ARG% -Force
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0deploy-pages.ps1" %BUILD_ARG% -Force
 
 if errorlevel 1 (
     echo.

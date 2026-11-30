@@ -55,6 +55,12 @@ const isHome = rel === "/";
 grep -rnE '(href|src|action)="/[a-zA-Z]' src --include=*.astro | grep -v withBase
 ```
 
+注意这条 grep 只抓**字面量**路径。写成 `src={image}` 这种变量绑定的抓不到，要另外搜数据文件里的裸路径（例如 `src/data/*.ts` 里以 `/` 开头的图片路径）。
+
+**5. 典型案例（2026-11-30 修）**：`src/components/features/diary/MomentCard.astro` 原本是 `src={image}`，数据里写 `/images/diary/1.webp`，线上实际请求了 `https://11408-prog.github.io/images/diary/1.webp`（少了 `/azur_blog`）→ 404。已改成 `withBase(image)`。
+
+两个坑：**`data-src`（灯箱大图）和 `src` 必须一起改**，只改 `src` 会出现「缩略图正常、点开大图 404」；另外 `withBase` 对不以 `/` 开头的字符串原样返回，所以外链 `https://...` 不需要特殊判断。
+
 ## 当前还没改的地方
 
 2026-11-05 自查，下面 4 个页面（外加已关闭的 `friends.astro` 里的 `/js/friends-page-handler.js`）里的 `<script is:inline src="/js/...">` 还是手写的根路径：

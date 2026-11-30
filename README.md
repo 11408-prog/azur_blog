@@ -55,7 +55,7 @@ ENABLE_CONTENT_SYNC=false pnpm dev      # http://localhost:3000
 | `pnpm new-post` | 新建文章 |
 | `pnpm sync-music` | 同步音乐文件 |
 
-Windows 上也可以直接双击 `start-site.bat`，它会自动完成"清理 → 构建 → 校验 → 启动预览 → 打开浏览器"。构建产物不能用 `file://` 直接打开，必须通过 HTTP 访问。
+Windows 上也可以直接双击 `脚本\start-site.bat`，它会自动完成"清理 → 构建 → 校验 → 启动预览 → 打开浏览器"。构建产物不能用 `file://` 直接打开，必须通过 HTTP 访问。
 
 ## 目录结构
 
@@ -74,9 +74,17 @@ Windows 上也可以直接双击 `start-site.bat`，它会自动完成"清理 �
 ├── scripts/                构建前后脚本（内容同步、字体、索引提交等）
 ├── tests/                  测试
 ├── docs/                   模板文档（内容编写、渲染、部署等）
-├── deploy-pages.ps1        部署脚本（构建并推送到 gh-pages）
-├── deploy.bat              部署脚本的双击入口
-└── auto-deploy.cmd         一键部署并提交源码
+└── 脚本/                   本地构建与部署脚本（不参与站点构建）
+    ├── deploy-pages.ps1      部署脚本（构建并推送到 gh-pages）
+    ├── deploy.bat            部署脚本的双击入口
+    ├── auto-deploy.cmd       一键部署并提交源码
+    ├── build-and-open.ps1    本地构建并打开预览
+    ├── start-site.bat        build-and-open.ps1 的双击入口
+    ├── tools-convert-albums.mjs 相册图片批量转 webp
+    ├── 写日记.bat           双击写一条日记
+    ├── new-diary.mjs         新建日记
+    ├── rmrf.mjs              递归删除工具
+    └── 使用说明.md           脚本参数与故障排查
 ```
 
 ## 写文章
@@ -95,7 +103,7 @@ pnpm new-post
 
 1. 在 <https://github.com/settings/tokens> 创建一个具有 `repo` 权限的 token
 2. 把 token 单独放进项目根目录的 `.deploy-token` 文件（已被 `.gitignore` 忽略，**不要提交**）
-3. 双击 `deploy.bat`，或运行 `auto-deploy.cmd` 同时提交并推送源码
+3. 双击 `脚本\deploy.bat`，或运行 `脚本\auto-deploy.cmd` 同时提交并推送源码
 
 脚本会构建站点，补上 `.nojekyll`，再把 `dist/` 的内容强制推送到 `gh-pages` 分支。该分支每次都会被完整重建，请不要在上面手动改动。
 

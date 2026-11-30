@@ -11,14 +11,31 @@ export interface DiaryItem {
 	tags?: string[];
 }
 
-// 示例日记数据
+// 日记数据
 const diaryData: DiaryItem[] = [
+	// 示例
 	{
 		id: 1,
 		content:
 			"The falling speed of cherry blossoms is five centimeters per second!",
 		date: "2025-01-15T10:30:00Z",
 		images: ["/images/diary/sakura.jpg", "/images/diary/1.webp"],
+	},
+	// 2026-09-25
+	{
+		id: 2,
+		content: "今天是难忘的中秋节，和喜欢的人表白成功QwQ",
+		date: "2026-09-25T21:25:00Z",
+		images: ["/images/diary/2026-9-25.webp"],
+		tags: ["中秋节", "生活", "恋爱"],
+		location: "杭州 · 西湖",
+	},
+	{
+		id: 3,
+		content: "今天把脚本整理到了 /脚本 目录下",
+		date: "2026-11-30T12:54:21Z",
+		tags: ["博客"],
+		location: "杭州 · 浙江财经大学",
 	},
 ];
 

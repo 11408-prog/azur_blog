@@ -8,13 +8,14 @@ REM  file silently overwrite build-and-open.ps1 with one line of text.
 REM -----------------------------------------------------------------
 
 chcp 65001 >nul
-cd /d "%~dp0"
+REM This file lives in a subfolder. Work from the project root instead.
+cd /d "%~dp0.."
 setlocal
 
 REM Sanity check: a healthy script is ~9 KB. Anything tiny means it got
 REM clobbered, so shout instead of failing in silence.
 set "PS1SIZE=0"
-for %%F in ("build-and-open.ps1") do set "PS1SIZE=%%~zF"
+for %%F in ("%~dp0build-and-open.ps1") do set "PS1SIZE=%%~zF"
 if %PS1SIZE% LSS 1000 (
     echo.
     echo   PROBLEM: build-and-open.ps1 is only %PS1SIZE% bytes.
@@ -33,7 +34,7 @@ echo   Mizuki Blog - Build and Open
 echo   launching build-and-open.ps1
 echo.
 
-"%PS%" -NoProfile -ExecutionPolicy Bypass -File "build-and-open.ps1" %*
+"%PS%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0build-and-open.ps1" %*
 
 echo.
 echo   --------------------------------------------------
