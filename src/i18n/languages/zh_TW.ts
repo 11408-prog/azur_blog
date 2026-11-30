@@ -323,6 +323,7 @@ export const zh_TW: Translation = {
 	[Key.bannerTitle]: "橫幅標題",
 	[Key.bannerCarousel]: "橫幅輪播",
 	[Key.sakuraEffect]: "櫻花特效",
+	[Key.kaomojiEffect]: "顏文字特效",
 	[Key.effectsSettings]: "特效",
 	[Key.postListLayout]: "文章佈局",
 	[Key.postListLayoutList]: "列表",

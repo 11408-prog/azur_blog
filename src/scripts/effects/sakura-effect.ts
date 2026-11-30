@@ -4,6 +4,7 @@
  */
 
 import type { SakuraConfig } from "../../types/config";
+import { getStoredSakuraEnabled } from "../../utils/setting-utils";
 import { initSakura, stopSakura } from "../../utils/sakura-manager";
 
 /**
@@ -20,6 +21,9 @@ export class SakuraEffectHandler {
 	init(widgetConfigs: any): void {
 		const sakuraConfig = widgetConfigs?.sakura;
 		if (!sakuraConfig || !sakuraConfig.enable) {
+			return;
+		}
+		if (!getStoredSakuraEnabled()) {
 			return;
 		}
 

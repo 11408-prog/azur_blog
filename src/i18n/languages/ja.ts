@@ -233,6 +233,7 @@ export const ja: Translation = {
 	[Key.bannerTitle]: "バナータイトル",
 	[Key.bannerCarousel]: "バナーカルーセル",
 	[Key.sakuraEffect]: "桜エフェクト",
+	[Key.kaomojiEffect]: "顔文字エフェクト",
 	[Key.effectsSettings]: "エフェクト",
 	[Key.postListLayout]: "投稿レイアウト",
 	[Key.postListLayoutList]: "リスト",

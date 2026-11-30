@@ -7,7 +7,7 @@ Mizuki 主题的相册功能采用**自动扫描**机制，只需创建文件夹
 创建一个相册只需 3 步：
 
 1. 在 `public/images/albums/` （本说明文件所在目录）下创建一个文件夹（文件夹名即为相册 ID）
-2. 在文件夹中放置 `cover.jpg`（封面图）和其他照片
+2. 在文件夹中放置 `cover.webp`（推荐）或 `cover.jpg`（封面图）和其他照片
 3. 创建 `info.json` 配置文件
 
 完成！相册会自动出现在相册列表页面。
@@ -18,7 +18,7 @@ Mizuki 主题的相册功能采用**自动扫描**机制，只需创建文件夹
 public/images/albums/
 ├── my-travel-2024/              # 相册文件夹（文件夹名 = 相册ID）
 │   ├── info.json                # 相册配置文件（必需）
-│   ├── cover.jpg                # 封面图（必需）
+│   ├── cover.webp               # 封面图（推荐；也可用 cover.jpg）
 │   ├── photo1.jpg               # 相册照片
 │   ├── photo2.jpg
 │   └── photo3.jpg
@@ -42,8 +42,6 @@ public/images/albums/
   "date": "2024-08-01",
   "location": "日本东京",
   "tags": ["旅行", "风景", "夏天"],
-  "layout": "masonry",
-  "columns": 3,
   "hidden": false
 }
 ```
@@ -56,10 +54,10 @@ public/images/albums/
 | `description` | 否 | 相册描述 | 空 |
 | `date` | 否 | 相册日期（格式：YYYY-MM-DD） | 当前日期 |
 | `location` | 否 | 拍摄地点 | 空 |
-| `tags` | 否 | 标签数组 | `[]` |
-| `layout` | 否 | 布局方式：`grid`（网格）或 `masonry`（瀑布流） | `grid` |
-| `columns` | 否 | 列数（2-4） | `3` |
-| `hidden` | 否 | 是否隐藏相册 | `false` |
+| `tags` | 否 | 标签数组，用于列表页筛选 | `[]` |
+| `hidden` | 否 | 是否隐藏相册（隐藏后不会生成详情页） | `false` |
+
+> 注意：`layout` / `columns` 目前**没有被代码读取**，写了也不会生效。详情页固定是瀑布流，列表页列数由 `src/pages/albums.astro` 的 CSS 控制。
 
 ### 外链图片模式
 
@@ -73,8 +71,6 @@ public/images/albums/
   "date": "2024-08-28",
   "location": "网络",
   "tags": ["外链", "示例"],
-  "layout": "masonry",
-  "columns": 3,
   "cover": "https://example.com/cover.jpg",
   "photos": [
     {
@@ -105,7 +101,7 @@ public/images/albums/
 |------|------|------|------|
 | `id` | 否 | 照片唯一标识符 | `"photo-1"` |
 | `src` | 是 | 照片 URL 地址 | `"https://example.com/photo.jpg"` |
-| `thumbnail` | 否 | 缩略图 URL（不提供则使用原图） | `"https://example.com/thumb.jpg"` |
+| `thumbnail` | 否 | 缩略图 URL（当前页面的 `PhotoCard` 尚未使用这个字段） | `"https://example.com/thumb.jpg"` |
 | `alt` | 否 | 图片替代文本（用于无障碍访问） | `"美丽的日落"` |
 | `title` | 否 | 照片标题 | `"海边日落"` |
 | `description` | 否 | 照片详细描述 | `"2024年夏天在海边拍摄的日落"` |
@@ -121,13 +117,13 @@ public/images/albums/
 > **注意**：
 > - 本地图片模式**不需要**配置 `photos` 字段，系统会自动扫描文件夹中的所有图片文件
 > - 外链模式**必须**手动配置 `photos` 数组，至少需要提供 `src` 字段
-> - 建议为外链照片提供 `thumbnail` 缩略图以提升加载速度
+> - 外链照片的 `thumbnail` 字段目前不会被页面使用，无需特意配置
 
 ## 图片格式建议
 
-### 封面图片 (cover.jpg)
+### 封面图片（cover.webp / cover.jpg）
 - **尺寸**：800×600px（4:3 比例）
-- **格式**：JPG （外链模式可支持更多格式）
+- **格式**：WebP（推荐）或 JPG；两者同时存在时优先 `cover.webp`
 - **大小**：建议 < 200KB
 
 ### 相册照片
@@ -135,48 +131,26 @@ public/images/albums/
 - **尺寸**：建议最大宽度 1920px
 - **优化**：建议压缩后上传，提升加载速度
 
-## 布局选项
+## 布局说明
 
-### 网格布局 (Grid)
-```json
-{
-  "layout": "grid",
-  "columns": 3
-}
-```
-- 适合尺寸统一的照片
-- 支持 2-4 列
-- 照片会被裁剪为正方形
-
-### 瀑布流布局 (Masonry)
-```json
-{
-  "layout": "masonry",
-  "columns": 3
-}
-```
-- 适合不同尺寸的照片
-- 保持照片原始比例
-- 自动排列，视觉效果更自然
+- 相册详情页固定使用瀑布流，相关 CSS 在 `src/styles/albums.css`。
+- `info.json` 里写 `layout` / `columns` 目前没有效果，代码没有读取这两个字段。
+- 列表页的列数写在 `src/pages/albums.astro` 的 `<style>` 里：手机 1 列、≥640px 2 列、切到网格模式时 3 列。
 
 ## 示例相册
 
 项目包含以下示例相册供参考：
 
-### AcgExample
-- **本地图片模式**示例
-- 展示如何使用本地图片创建相册
-- 瀑布流布局，3 列
+### EncryptedExample
+- **外链 + 密码**示例，当前线上可见，密码是公开的 `123456`
+- 属于待清理的模板残留，参考结构后建议删除
 
 ### ExternalExample
-- **外链图片模式**示例（默认隐藏）
-- 展示如何使用外部图片链接
-- 适合使用图床的场景
+- **外链图片模式**示例，`hidden: true`，不会生成页面
 
 ### HiddenExample
-- **隐藏相册**示例
-- 展示如何创建不在列表显示的相册
-- 可通过直接访问 URL 查看
+- **本地图片 + 隐藏**示例，`hidden: true`，不会生成页面
+- 注意：隐藏相册在构建期就被跳过，不能通过直接访问 URL 打开
 
 ## 高级功能
 
@@ -190,16 +164,12 @@ photo_sunset_beach.jpg  →  标签：sunset, beach
 
 ### 隐藏相册
 
-设置 `"hidden": true` 可以隐藏相册，但仍可通过 URL 直接访问：
-
-```
-访问：/albums/your-album-id/
-```
+设置 `"hidden": true` 后，扫描器会在构建期跳过该相册：列表里看不到，详情页也不会生成，因此不能通过 URL 直接访问。
 
 ## 常见问题
 
 **Q: 为什么我的相册没有显示？**  
-A: 检查是否存在 `info.json` 和 `cover.jpg`，以及 `hidden` 是否设置为 `true`。
+A: 检查是否存在 `info.json`、`cover.webp` 或 `cover.jpg`，以及 `hidden` 是否设置为 `true`。改完要重新构建才会生效。
 
 **Q: 可以使用其他图片格式吗？**  
 A: 可以，支持 JPG、PNG、WebP、GIF、SVG、AVIF 等格式。
@@ -208,4 +178,7 @@ A: 可以，支持 JPG、PNG、WebP、GIF、SVG、AVIF 等格式。
 A: 建议使用 WebP 等压缩率较高的格式压缩图片大小。使用外链模式时设置缩略图。
 
 **Q: 如何更改相册排序？**  
-A: 相册按时间顺序展示，可通过修改相册的 `date` 字段调整排序。
+A: 当前没有排序逻辑，相册顺序取决于文件系统读取顺序。修改 `date` 字段只会改变卡片上显示的日期，不会改变顺序。
+
+**Q: 相册图片需要放影子副本到 `src/assets/public/` 吗？**
+A: 不需要。相册卡片和详情页用的是原生 `<img>`，不经 Astro 图片优化；只有横幅那类 `<Image>` 组件才需要影子副本。

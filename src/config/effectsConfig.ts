@@ -1,7 +1,8 @@
-import type { SakuraConfig } from "../types/config";
+import type { KaomojiConfig, SakuraConfig } from "../types/config";
 
 export const sakuraConfig: SakuraConfig = {
 	enable: true,
+	defaultEnabled: false, // 默认关闭；访客可在设置面板里打开
 	switchable: true,
 	sakuraNum: 21,
 	limitTimes: -1,
@@ -26,4 +27,27 @@ export const sakuraConfig: SakuraConfig = {
 		fadeSpeed: 0.03, // 消失速度，不应大于最小不透明度
 	},
 	zIndex: 100, // 层级，确保樱花在合适的层级显示
+};
+
+export const kaomojiConfig: KaomojiConfig = {
+	enable: true,
+	defaultEnabled: true, // 默认开启；访客可在设置面板里关闭
+	switchable: true,
+	// 随机范围就在这个数组里；增删/替换字符串即可，留空则用内置列表
+	items: [
+		"QwQ",
+		"^v^",
+		"=ᗜωᗜ=",
+		"₍ᐢ.ˬ.ᐢ₎",
+		"( ˶ᵔ ᵕ ᵔ˶ )",
+		"(⁄ ⁄•⁄ω⁄•⁄ ⁄)",
+		"(=^◡^=)",
+		"(*ˊᗜˋ*)",
+		"(≧◡≦)",
+		"(≧∇≦)/",
+	],
+	maxCount: 24, // 连点时最多保留这么多，避免 DOM 堆积
+	fontSize: 18, // 字号（px），觉得大就调小
+	duration: 1100,
+	zIndex: 9999,
 };

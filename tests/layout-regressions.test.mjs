@@ -85,6 +85,13 @@ const settingsPanelSource = await readFile(
 	),
 	"utf8",
 );
+const advancedSettingsPanelSource = await readFile(
+	new URL(
+		"../src/components/features/settings/AdvancedSettingsPanel.svelte",
+		import.meta.url,
+	),
+	"utf8",
+);
 const translationSources = await Promise.all(
 	["en", "zh_CN", "zh_TW", "ja"].map((lang) =>
 		readFile(new URL(`../src/i18n/languages/${lang}.ts`, import.meta.url), "utf8"),
@@ -430,14 +437,14 @@ describe("Page layout variant regressions", () => {
 		}
 
 		assert.match(
-			settingsPanelSource,
+			advancedSettingsPanelSource,
 			/getStoredUltrawidePostLayout\(\)/,
-			"the panel must restore the stored preference on mount",
+			"the advanced panel must restore the stored preference on mount",
 		);
 		assert.match(
-			settingsPanelSource,
+			advancedSettingsPanelSource,
 			/\{#if isUltrawidePostLayoutSwitchable\}[\s\S]*?i18n\(I18nKey\.settingsFeatures\)[\s\S]*?i18n\(I18nKey\.ultrawidePostLayout\)/,
-			"the toggle must live in its own Features group",
+			"the toggle must live in its own Features group in the advanced panel",
 		);
 
 		for (const translation of translationSources) {

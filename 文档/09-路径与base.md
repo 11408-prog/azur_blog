@@ -20,7 +20,7 @@
 | 相册返回按钮 | `albums/[id]/index.astro` 的 `href="/albums/"` | 404 |
 | 看板娘 iframe | `features/pio/Pio.astro` | 空白。现已改用 `BASE_URL` 拼接路径（当前 `enable: false`，未在线上暴露过） |
 
-## 规矩
+## 规定
 
 **1. 任何以 `/` 开头的站内路径，一律套 `withBase()`**，别直接写字符串：
 

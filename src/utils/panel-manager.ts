@@ -6,6 +6,7 @@
 type PanelId =
 	| "mobile-toc-panel"
 	| "display-setting"
+	| "advanced-setting"
 	| "nav-menu-panel"
 	| "search-panel"
 	| "wallpaper-mode-panel";

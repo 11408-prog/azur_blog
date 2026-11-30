@@ -6,6 +6,7 @@ import { LinkPresets } from "../../../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../../../types/config";
 import { url } from "../../../utils/url-utils";
 import ThemeSwitch from "../../control/ThemeSwitch.svelte";
+import AdvancedSettingsPanel from "../../features/settings/AdvancedSettingsPanel.svelte";
 import SettingsPanel from "../../features/settings/SettingsPanel.svelte";
 import MobileTOC from "../../features/toc/MobileTOC.svelte";
 import DropdownMenu from "./DropdownMenu.astro";
@@ -158,6 +159,9 @@ const iconWebpSrc = hasIconPngFallback
             <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
                 <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
             </button>
+            <button aria-label="Advanced Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="advanced-settings-switch">
+                <Icon name="material-symbols:settings-outline" class="text-[1.25rem]"></Icon>
+            </button>
             <ThemeSwitch client:only="svelte"></ThemeSwitch>
             <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:unfold-more" class="text-[1.25rem]"></Icon>
@@ -165,6 +169,7 @@ const iconWebpSrc = hasIconPngFallback
         </div>
         <NavMenuPanel links={links}></NavMenuPanel>
         <SettingsPanel client:only="svelte"></SettingsPanel>
+        <AdvancedSettingsPanel client:only="svelte"></AdvancedSettingsPanel>
     </div>
 </div>
 
@@ -215,32 +220,37 @@ const iconWebpSrc = hasIconPngFallback
 	}
 
 function loadButtonScript() {
-    let settingBtn = document.getElementById("display-settings-switch");
-    if (settingBtn) {
-        settingBtn.onclick = function () {
-            let settingPanel = document.getElementById("display-setting");
-            if (settingPanel) {
-                settingPanel.classList.toggle("float-panel-closed");
+    const panelButtons = {
+        "display-setting": "display-settings-switch",
+        "advanced-setting": "advanced-settings-switch",
+        "nav-menu-panel": "nav-menu-switch",
+    };
+    const panelIds = Object.keys(panelButtons);
+
+    function closeOtherPanels(activePanelId) {
+        panelIds.forEach((id) => {
+            if (id !== activePanelId) {
+                document.getElementById(id)?.classList.add("float-panel-closed");
             }
-        };
+        });
     }
 
-    let menuBtn = document.getElementById("nav-menu-switch");
-    if (menuBtn) {
-        menuBtn.onclick = function () {
-            let menuPanel = document.getElementById("nav-menu-panel");
-            if (menuPanel) {
-                menuPanel.classList.toggle("float-panel-closed");
-            }
+    Object.entries(panelButtons).forEach(([panelId, buttonId]) => {
+        const button = document.getElementById(buttonId);
+        if (!button) return;
+        button.onclick = function () {
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+            const willOpen = panel.classList.contains("float-panel-closed");
+            if (willOpen) closeOtherPanels(panelId);
+            panel.classList.toggle("float-panel-closed", !willOpen);
         };
-    }
+    });
 
     document.addEventListener("click", function(event) {
-        const panels = ["display-setting", "nav-menu-panel"];
-        const buttons = ["display-settings-switch", "nav-menu-switch"];
-        panels.forEach((id, index) => {
+        panelIds.forEach((id) => {
             const panel = document.getElementById(id);
-            const button = document.getElementById(buttons[index]);
+            const button = document.getElementById(panelButtons[id]);
             if (panel && button && !panel.classList.contains("float-panel-closed")) {
                 if (event.target instanceof Node && !panel.contains(event.target) && !button.contains(event.target)) {
                     panel.classList.add("float-panel-closed");

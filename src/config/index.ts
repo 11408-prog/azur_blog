@@ -22,6 +22,7 @@
  * footerConfig                  │ footerConfig.ts            │ 页脚自定义 HTML
  * sidebarLayoutConfig           │ sidebarConfig.ts           │ 侧边栏组件布局（排序、动画、响应式断点）
  * sakuraConfig                  │ effectsConfig.ts           │ 樱花飘落特效（数量、速度、透明度）
+ * kaomojiConfig                 │ effectsConfig.ts           │ 点击颜文字特效（开关、数量、动画时长）
  * pioConfig                     │ pioConfig.ts               │ Live2D 看板娘（模型、对话、位置）
  * relatedPostsConfig            │ relatedPostsConfig.ts      │ 相关文章推荐（开关、数量）
  * randomPostsConfig             │ randomPostsConfig.ts       │ 随机文章推荐（开关、数量）
@@ -56,7 +57,7 @@ export { announcementConfig } from "./announcementConfig";
 export { fullscreenWallpaperConfig } from "./backgroundWallpaper";
 // ─── 互动功能 ───────────────────────────────────────────────
 export { commentConfig } from "./commentConfig";
-export { sakuraConfig } from "./effectsConfig";
+export { kaomojiConfig, sakuraConfig } from "./effectsConfig";
 // ─── 代码块 ─────────────────────────────────────────────────
 export { expressiveCodeConfig } from "./expressiveCodeConfig";
 export { footerConfig } from "./footerConfig";
@@ -82,7 +83,7 @@ export { SITE_LANG, siteConfig, withBase } from "./siteConfig";
 
 import { announcementConfig } from "./announcementConfig";
 import { fullscreenWallpaperConfig } from "./backgroundWallpaper";
-import { sakuraConfig } from "./effectsConfig";
+import { kaomojiConfig, sakuraConfig } from "./effectsConfig";
 import { musicPlayerConfig } from "./musicConfig";
 import { pioConfig } from "./pioConfig";
 // ─── Widget 配置聚合（供 Swup 等运行时使用）────────────────
@@ -98,6 +99,7 @@ export const widgetConfigs = {
 	music: musicPlayerConfig,
 	layout: sidebarLayoutConfig,
 	sakura: sakuraConfig,
+	kaomoji: kaomojiConfig,
 	fullscreenWallpaper: fullscreenWallpaperConfig,
 	pio: pioConfig,
 	share: shareConfig,

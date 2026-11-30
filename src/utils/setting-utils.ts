@@ -1,6 +1,11 @@
 import { DARK_MODE, DEFAULT_THEME, LIGHT_MODE } from "@constants/constants";
 
-import { fullscreenWallpaperConfig, sakuraConfig, siteConfig } from "@/config";
+import {
+	fullscreenWallpaperConfig,
+	kaomojiConfig,
+	sakuraConfig,
+	siteConfig,
+} from "@/config";
 import type { LIGHT_DARK_MODE, WALLPAPER_MODE } from "@/types/config";
 
 export function getDefaultHue(): number {
@@ -400,19 +405,38 @@ export function setBannerCarouselEnabled(enabled: boolean): void {
 // ─── Sakura ──────────────────────────────────────────────────
 
 export function getDefaultSakuraEnabled(): boolean {
-	return sakuraConfig.enable ?? false;
+	return sakuraConfig.enable && sakuraConfig.defaultEnabled;
 }
 
 export function getStoredSakuraEnabled(): boolean {
 	if (!sakuraConfig.enable) return false;
 	const stored = localStorage.getItem("sakuraEnabled");
-	return stored !== null ? stored === "true" : false;
+	return stored !== null ? stored === "true" : getDefaultSakuraEnabled();
 }
 
 export function setSakuraEnabled(enabled: boolean): void {
 	localStorage.setItem("sakuraEnabled", String(enabled));
 	window.dispatchEvent(
 		new CustomEvent("sakura-toggle", { detail: { enabled } }),
+	);
+}
+
+// ─── Kaomoji ───────────────────────────────────────────────────
+
+export function getDefaultKaomojiEnabled(): boolean {
+	return kaomojiConfig.enable && kaomojiConfig.defaultEnabled;
+}
+
+export function getStoredKaomojiEnabled(): boolean {
+	if (!kaomojiConfig.enable) return false;
+	const stored = localStorage.getItem("kaomojiEnabled");
+	return stored !== null ? stored === "true" : getDefaultKaomojiEnabled();
+}
+
+export function setKaomojiEnabled(enabled: boolean): void {
+	localStorage.setItem("kaomojiEnabled", String(enabled));
+	window.dispatchEvent(
+		new CustomEvent("kaomoji-toggle", { detail: { enabled } }),
 	);
 }
 

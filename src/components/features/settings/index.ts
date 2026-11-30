@@ -1,3 +1,4 @@
+export { default as AdvancedSettingsPanel } from "./AdvancedSettingsPanel.svelte";
 export { default as SettingSection } from "./SettingSection.svelte";
 export { default as SettingSlider } from "./SettingSlider.svelte";
 export {

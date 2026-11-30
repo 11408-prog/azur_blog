@@ -32,11 +32,11 @@
   transform: scaleY(0) scaleX(0.7);
 }
 
-#display-setting {
+:is(#display-setting, #advanced-setting) {
   transform-origin: top right;
 }
 
-#display-setting.float-panel-closed {
+:is(#display-setting, #advanced-setting).float-panel-closed {
   transform: scaleY(0) scaleX(0.6);
 }
 

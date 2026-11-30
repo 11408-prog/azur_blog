@@ -313,6 +313,7 @@ enum I18nKey {
 	bannerTitle = "bannerTitle",
 	bannerCarousel = "bannerCarousel",
 	sakuraEffect = "sakuraEffect",
+	kaomojiEffect = "kaomojiEffect",
 	effectsSettings = "effectsSettings",
 	postListLayout = "postListLayout",
 	postListLayoutList = "postListLayoutList",

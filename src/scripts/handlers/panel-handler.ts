@@ -22,6 +22,10 @@ export class PanelHandler {
 			ignoreElements: ["display-setting", "display-settings-switch"],
 		},
 		{
+			id: "advanced-setting",
+			ignoreElements: ["advanced-setting", "advanced-settings-switch"],
+		},
+		{
 			id: "nav-menu-panel",
 			ignoreElements: ["nav-menu-panel", "nav-menu-switch"],
 		},
