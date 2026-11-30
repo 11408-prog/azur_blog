@@ -46,8 +46,8 @@ export const kaomojiConfig: KaomojiConfig = {
 		"(≧◡≦)",
 		"(≧∇≦)/",
 	],
-	maxCount: 24, // 连点时最多保留这么多，避免 DOM 堆积
-	fontSize: 18, // 字号（px），觉得大就调小
+	maxCount: 12, // 连点时最多同时保留这么多，避免 DOM 堆积成一片
+	fontSize: 14, // 字号（px），觉得大就调小、觉得小就调大
 	duration: 1100,
 	zIndex: 9999,
 };
