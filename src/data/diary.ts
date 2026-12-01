@@ -37,6 +37,13 @@ const diaryData: DiaryItem[] = [
 		tags: ["博客"],
 		location: "杭州 · 浙江财经大学",
 	},
+	{
+		id: 4,
+		content: "新的一个月开始了，一个又一个月，加起来就是一辈子",
+		date: "2026-12-01T04:44:08Z",
+		tags: ["生活"],
+		location: "杭州",
+	},
 ];
 
 // 获取日记列表（按时间倒序）
