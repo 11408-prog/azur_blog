@@ -1,2 +1,7 @@
 * text=auto eol=lf
 *.js linguist-language=astro
+
+# Windows 批处理必须是 CRLF：LF 结尾的 .bat/.cmd 在 if 块和标签上
+# 有可能被 cmd 误解析，双击运行会莫名跳步或直接退出。
+*.bat text eol=crlf
+*.cmd text eol=crlf

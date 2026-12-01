@@ -81,6 +81,10 @@ Windows 上也可以直接双击 `脚本\start-site.bat`，它会自动完成"�
     ├── build-and-open.ps1    本地构建并打开预览
     ├── start-site.bat        build-and-open.ps1 的双击入口
     ├── tools-convert-albums.mjs 相册图片批量转 webp
+    ├── 写文章.bat           双击写一篇文章
+    ├── new-post.mjs         新建文章（生成 front matter）
+    ├── 删除文章.bat         双击删一篇文章和它的图
+    ├── delete-post.mjs      删除文章及独占图片
     ├── 写日记.bat           双击写一条日记
     ├── new-diary.mjs         新建日记
     ├── rmrf.mjs              递归删除工具
