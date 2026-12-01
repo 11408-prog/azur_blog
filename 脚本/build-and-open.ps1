@@ -103,6 +103,39 @@ function Rule {
 	Write-Host "  ------------------------------------------------------------" -ForegroundColor $C.Rule
 }
 
+# Astro serves this site under a base path (/azur_blog), not at "/".
+# A request to "http://127.0.0.1:4321/" is answered with a 404
+# ("this subpath is not used"), so the readiness probe must hit the base.
+# Read it from siteConfig so the script keeps working if the site moves.
+function Get-SiteBase {
+	$configPath = Join-Path $Root "src/config/siteConfig.ts"
+	if (-not (Test-Path $configPath)) { return "/" }
+
+	$text = Get-Content $configPath -Raw -Encoding UTF8
+
+	# siteConfig.ts declares "const SITE_BASE = "/azur_blog"" near the top.
+	$m = [regex]::Match($text, 'SITE_BASE\s*=\s*[''"]([^''"]*)[''"]')
+	if ($m.Success) {
+		$value = $m.Groups[1].Value.Trim()
+		if (-not $value.StartsWith("/")) { $value = "/" + $value }
+		if (-not $value.EndsWith("/")) { $value += "/" }
+		return $value
+	}
+
+	# Fallback for a literal siteURL string.
+	$m = [regex]::Match($text, 'siteURL\s*:\s*[''"]([^''"]+)[''"]')
+	if ($m.Success) {
+		try {
+			$path = ([Uri]$m.Groups[1].Value).AbsolutePath
+			if (-not $path.EndsWith("/")) { $path += "/" }
+			return $path
+		}
+		catch { }
+	}
+
+	return "/"
+}
+
 Clear-Host
 Write-Host "  "
 Write-Host "  ============================================================" -ForegroundColor $C.Banner
@@ -227,14 +260,19 @@ else {
 # ------------------------------------------------------------------
 Step "Starting local server"
 
+# The site lives under a base path, so "/" is a 404 and the browser must be
+# pointed at the base too. Get-SiteBase falls back to "/" if the config
+# cannot be parsed.
+$siteBase = Get-SiteBase
+
 if ($Dev) {
 	$serverArgs = @("node_modules/astro/bin/astro.mjs", "dev", "--port", "3000")
-	$url = "http://localhost:3000/"
+	$url = "http://localhost:3000$siteBase"
 	$modeName = "dev server"
 }
 else {
 	$serverArgs = @("node_modules/astro/bin/astro.mjs", "preview", "--host", "127.0.0.1", "--port", "$Port")
-	$url = "http://127.0.0.1:$Port/"
+	$url = "http://127.0.0.1:$Port$siteBase"
 	$modeName = "preview server"
 }
 
@@ -243,6 +281,7 @@ Info "$modeName started, PID $($server.Id)"
 
 Write-Host "             waiting for it to respond" -NoNewline -ForegroundColor $C.Dim
 $ready = $false
+$lastError = ""
 for ($i = 0; $i -lt 90; $i++) {
 	Start-Sleep -Seconds 1
 	Write-Host "." -NoNewline -ForegroundColor $C.Dim
@@ -250,13 +289,35 @@ for ($i = 0; $i -lt 90; $i++) {
 		$resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop
 		if ($resp.StatusCode -eq 200) { $ready = $true; break }
 	}
-	catch { }
+	catch {
+		$lastError = $_.Exception.Message
+		# An exited process will never answer; stop waiting after 3 tries
+		# so the window does not sit here for a minute and a half.
+		try {
+			if ($server.HasExited -and $i -ge 2) { break }
+		}
+		catch { }
+	}
 }
 Write-Host "  "
 
 if (-not $ready) {
 	Err "The $modeName did not answer in time"
-	Info "Usual causes: port still busy, node not on PATH, deps not installed"
+	Info "Probed: $url"
+	try {
+		if ($server.HasExited) {
+			Info "The server process exited with code $($server.ExitCode)"
+			Info "Run it by hand to see why:"
+			Info "node $($serverArgs -join ' ')"
+		}
+		else {
+			Info "Usual causes: port still busy, node not on PATH, deps not installed"
+			if ($lastError) { Info "Last error: $lastError" }
+		}
+	}
+	catch {
+		if ($lastError) { Info "Last error: $lastError" }
+	}
 	Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
 	exit 1
 }
