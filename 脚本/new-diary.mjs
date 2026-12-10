@@ -44,6 +44,10 @@ const HELP = `新建一条日记，自动写进 src/data/diary.ts
   node 脚本/new-diary.mjs                       交互式
   node 脚本/new-diary.mjs "内容" [选项]          内容直接给，其余走参数
 
+换行:
+  内容里写 \\n 就是换行（例：今天去了西湖\\n风很大）
+  想显示字面的 \\n 就写 \\\\n
+
 选项:
   --images <a.webp,b.webp>   图片，只写文件名会自动补 ${IMAGE_PREFIX}
                              也可以直接把图片文件拖进窗口
@@ -107,6 +111,15 @@ function splitList(value) {
 		.split(/[,，]/)
 		.map((item) => item.trim())
 		.filter(Boolean);
+}
+
+// 交互模式一行就是一个问题，没法直接敲回车换行。
+// 这里把内容里手打的 \n 变成真换行；\\n 表示字面上的 \n，避免误伤路径。
+function expandNewlines(text) {
+	return text
+		.replace(/\\\\n/g, "\u0000")
+		.replace(/\\n/g, "\n")
+		.replace(/\u0000/g, "\\n");
 }
 
 // 2026-09-25 -> 2026-09-25T12:00:00Z；已是完整 ISO 就原样返回
@@ -324,6 +337,9 @@ async function main() {
 			'没有内容。用法：node 脚本/new-diary.mjs "今天做了什么"（在终端里直接运行、不带内容时会进入交互模式）',
 		);
 	}
+
+	// 内容里的 \n 转成真换行（命令行里直接传多行文本也照样保留）
+	content = expandNewlines(content);
 
 	images = images.map(normalizeImage).filter(Boolean);
 	tags = tags.filter(Boolean);
