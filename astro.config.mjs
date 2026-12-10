@@ -57,14 +57,35 @@ const _siteURL = new URL(siteConfig.siteURL);
 const BASE = _siteURL.pathname.replace(/\/$/, "") || "/";
 
 // https://astro.build/config
+// 试过 build.concurrency: 2，总耗时反而从 27.62s 涨到 28.90s，已撤掉。
 export default defineConfig({
 	fonts: customFontsEnabled
 		? [
 				{
 					name: "JetBrains Mono",
 					cssVariable: "--font-jetbrains-mono",
-					provider: fontProviders.fontsource(),
-					styles: ["normal", "italic"],
+					// 原本用 fontProviders.fontsource()，构建时要访问 jsDelivr。
+					// 网络一抖就 [CannotFetchFontFile] 导致整个部署中止；
+					// 这两个 woff2 是同一批文件，放到本地后构建完全离线。
+					provider: fontProviders.local(),
+					options: {
+						variants: [
+							{
+								src: [
+									"./src/assets/fonts/JetBrainsMono-latin-400-normal.woff2",
+								],
+								weight: "400",
+								style: "normal",
+							},
+							{
+								src: [
+									"./src/assets/fonts/JetBrainsMono-latin-400-italic.woff2",
+								],
+								weight: "400",
+								style: "italic",
+							},
+						],
+					},
 				},
 				{
 					name: "ZenMaruGothic-Medium",
