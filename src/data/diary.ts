@@ -64,6 +64,12 @@ const diaryData: DiaryItem[] = [
 		date: "2026-12-10T05:23:55Z",
 		tags: ["恋爱", "生活"],
 	},
+	{
+		id: 8,
+		content: "Every coin has two sides.",
+		date: "2026-12-11T13:42:55Z",
+		tags: ["生活", "英语"],
+	},
 ];
 
 // 获取日记列表（按时间倒序）
