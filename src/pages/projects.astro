@@ -5,14 +5,14 @@ import { ProjectCard } from "@components/features/projects";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
 
-import { siteConfig } from "../config";
+import { siteConfig, withBase } from "../config";
 import { UNCATEGORIZED } from "../constants/constants";
 import { projectsData } from "../data/projects";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
 if (!siteConfig.featurePages.projects) {
-	return Astro.redirect("/404/");
+	return Astro.redirect(withBase("/404/"));
 }
 
 const categories = [
@@ -80,7 +80,7 @@ const subtitle = i18n(I18nKey.projectsSubtitle);
 		});
 	</script>
 
-	<script is:inline src="/js/filter-tabs-handler.js"></script>
+	<script is:inline src={withBase("/js/filter-tabs-handler.js")}></script>
 
 	<div
 		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"

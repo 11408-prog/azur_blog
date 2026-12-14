@@ -5,13 +5,13 @@ import { SkillCard } from "@components/features/skills";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
 
-import { siteConfig } from "../config";
+import { siteConfig, withBase } from "../config";
 import { skillsData } from "../data/skills";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
 if (!siteConfig.featurePages.skills) {
-	return Astro.redirect("/404/");
+	return Astro.redirect(withBase("/404/"));
 }
 
 const categories = [...new Set(skillsData.map((skill) => skill.category))];
@@ -79,7 +79,7 @@ const subtitle = i18n(I18nKey.skillsSubtitle);
 		});
 	</script>
 
-	<script is:inline src="/js/filter-tabs-handler.js"></script>
+	<script is:inline src={withBase("/js/filter-tabs-handler.js")}></script>
 
 	<div
 		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
