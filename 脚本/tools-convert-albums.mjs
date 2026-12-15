@@ -40,7 +40,6 @@ const MAX_EDGE = 1600;
 const SKIP_FILES = new Set(["cover.jpg", "cover.webp", "cover.png"]);
 // 模板示例目录（无图片，跳过）
 const SKIP_DIRS = new Set([
-	"EncryptedExample",
 	"ExternalExample",
 	"HiddenExample",
 ]);
