@@ -1,6 +1,22 @@
 {
   "songs": [
     {
+      "hash": "51DA8228515B15B6EB0BA88EB33A78EE",
+      "title": "千年之恋",
+      "artist": "F.I.R.飞儿乐团",
+      "file": "51DA8228515B15B6EB0BA88EB33A78EE.mp3",
+      "cover": "/music/cover/51DA8228515B15B6EB0BA88EB33A78EE.jpg",
+      "duration": 228
+    },
+    {
+      "hash": "0829F4760515372C918310E6B66568CB",
+      "title": "Misty Memory (Night Version)",
+      "artist": "Elvin Shen / ZT / Erik Castro / David Lin / 左乙",
+      "file": "0829F4760515372C918310E6B66568CB.mp3",
+      "cover": "/music/cover/0829F4760515372C918310E6B66568CB.jpg",
+      "duration": 242
+    },
+    {
       "hash": "C38238DFF2253FFE8C05722D311D5FD6",
       "title": "はじまりの未来 (The Future of Beginning)",
       "artist": "初音ミク / 40mP / sasakure.UK",

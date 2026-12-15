@@ -4,6 +4,22 @@ import type { Song } from "./types";
 export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 	{
 		id: 1,
+		title: "千年之恋",
+		artist: "F.I.R.飞儿乐团",
+		cover: "/music/cover/51DA8228515B15B6EB0BA88EB33A78EE.jpg",
+		url: "/music/51DA8228515B15B6EB0BA88EB33A78EE.mp3",
+		duration: 228,
+	},
+	{
+		id: 2,
+		title: "Misty Memory (Night Version)",
+		artist: "Elvin Shen / ZT / Erik Castro / David Lin / 左乙",
+		cover: "/music/cover/0829F4760515372C918310E6B66568CB.jpg",
+		url: "/music/0829F4760515372C918310E6B66568CB.mp3",
+		duration: 242,
+	},
+	{
+		id: 3,
 		title: "はじまりの未来 (The Future of Beginning)",
 		artist: "初音ミク / 40mP / sasakure.UK",
 		cover: "/music/cover/C38238DFF2253FFE8C05722D311D5FD6.jpg",
@@ -11,7 +27,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 256,
 	},
 	{
-		id: 2,
+		id: 4,
 		title: "深海少女",
 		artist: "初音ミク",
 		cover: "/music/cover/E89A65C84CF6B85C8408CB1489ACB773.jpg",
@@ -19,7 +35,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 206,
 	},
 	{
-		id: 3,
+		id: 5,
 		title: "空の箱 (VOID)(Vo.河原木桃香)",
 		artist: "トゲナシトゲアリ",
 		cover: "/music/cover/E2996E045DF9DED64E7A36F76AD222AD.jpg",
@@ -27,7 +43,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 162,
 	},
 	{
-		id: 4,
+		id: 6,
 		title: "Lost the Way",
 		artist: "DiVA",
 		cover: "/music/cover/D952BB5033484891F70E02CC8E9883A8.jpg",
@@ -35,7 +51,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 250,
 	},
 	{
-		id: 5,
+		id: 7,
 		title: "那个女孩",
 		artist: "陶喆 / 卢广仲",
 		cover: "/music/cover/D9EEBD162404474C9214C36172A86C6E.jpg",
@@ -43,7 +59,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 267,
 	},
 	{
-		id: 6,
+		id: 8,
 		title: "Secret Illumination",
 		artist: "Yoohsic Roomz",
 		cover: "/music/cover/CB3B4BF555A8A193C38676E5244B26B1.jpg",
@@ -51,7 +67,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 315,
 	},
 	{
-		id: 7,
+		id: 9,
 		title: "Distorted Fate",
 		artist: "Glitched Universe",
 		cover: "/music/cover/CF9C561C40186013CEA38A98FA7B2989.jpg",
@@ -59,7 +75,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 214,
 	},
 	{
-		id: 8,
+		id: 10,
 		title: "Operation Fake Waves",
 		artist: "Erik Castro / David Lin / Skylar Funk",
 		cover: "/music/cover/2561CBEBDBE8E2ED61AC8349736B131A.jpg",
@@ -67,7 +83,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 216,
 	},
 	{
-		id: 9,
+		id: 11,
 		title: "Operation Dawnseeker",
 		artist: "Terry Zhong 钟天利",
 		cover: "/music/cover/1646A4DB9195FD7D36297123F08F7950.jpg",
@@ -75,7 +91,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 260,
 	},
 	{
-		id: 10,
+		id: 12,
 		title: "醉赤壁",
 		artist: "林俊杰",
 		cover: "/music/cover/51ABC8CF6D25ED868B989EEF7632F975.jpg",
@@ -83,7 +99,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 282,
 	},
 	{
-		id: 11,
+		id: 13,
 		title: "Operation Wild Scales",
 		artist: "塞壬唱片-MSR",
 		cover: "/music/cover/4947D4F6D5788014D55960B40B229A74.jpg",
@@ -91,7 +107,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 244,
 	},
 	{
-		id: 12,
+		id: 14,
 		title: "江南",
 		artist: "林俊杰",
 		cover: "/music/cover/B83DBB8E3DD3FCF86BF32690B91547F5.jpg",
@@ -99,7 +115,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 268,
 	},
 	{
-		id: 13,
+		id: 15,
 		title: "Infinity Heaven",
 		artist: "HyuN",
 		cover: "/music/cover/386CF9020959CFBAD540EC912EC704F3.jpg",
@@ -107,7 +123,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 154,
 	},
 	{
-		id: 14,
+		id: 16,
 		title: "すすめ!ウルトラマンゼロ (前进吧!赛罗奥特曼)",
 		artist: "ボイジャー",
 		cover: "/music/cover/D5B6F4AC869CC036122A58469A883509.jpg",
@@ -115,7 +131,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 271,
 	},
 	{
-		id: 15,
+		id: 17,
 		title: "Chronicle A (English Ver.)",
 		artist: "Empty old City",
 		cover: "/music/cover/5945159A8C78CF380819AE864929AEBF.jpg",
@@ -123,7 +139,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 181,
 	},
 	{
-		id: 16,
+		id: 18,
 		title: "TAKE ME HIGHER",
 		artist: "V6",
 		cover: "/music/cover/F56BECBB99BE34DE37973904CE3E7D0A.jpg",
@@ -131,7 +147,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 319,
 	},
 	{
-		id: 17,
+		id: 19,
 		title: "君だけを守りたい (只想守护你)",
 		artist: "中島文明",
 		cover: "/music/cover/35759D60803AF0F5B736FE5794D9E53F.jpg",
@@ -139,7 +155,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 270,
 	},
 	{
-		id: 18,
+		id: 20,
 		title: "オーブニカ",
 		artist: "小西贵雄",
 		cover: "/music/cover/D33E912E170C4A7409B8A50AE4733C13.jpg",
@@ -147,7 +163,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 197,
 	},
 	{
-		id: 19,
+		id: 21,
 		title: "室内系的TrackMaker (法修散打)",
 		artist: "hanser",
 		cover: "/music/cover/099518E22D68EFECC3C63A989B1C8C8E.jpg",
@@ -155,7 +171,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 139,
 	},
 	{
-		id: 20,
+		id: 22,
 		title: "Altale",
 		artist: "削除",
 		cover: "/music/cover/1A435F247AC260185A00AAB3AD9898A3.jpg",
@@ -163,7 +179,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 152,
 	},
 	{
-		id: 21,
+		id: 23,
 		title: "Your Star",
 		artist: "DJ OKAWARI / Stephanie",
 		cover: "/music/cover/C9722A2A72542E6EF3A52A4A56A3D1CC.jpg",
@@ -171,7 +187,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 249,
 	},
 	{
-		id: 22,
+		id: 24,
 		title: "壱雫空",
 		artist: "MyGO!!!!!",
 		cover: "/music/cover/803C6B02B2B1F7EABA5F6E6B02316671.jpg",
@@ -179,7 +195,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 190,
 	},
 	{
-		id: 23,
+		id: 25,
 		title: "戴拿奥特曼  只想守护你 (女生版)",
 		artist: "krinny柚子",
 		cover: "/music/cover/CC26AC2D601A2721EBF40D1B48D9FA95.jpg",
@@ -187,7 +203,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 234,
 	},
 	{
-		id: 24,
+		id: 26,
 		title: "找自己",
 		artist: "陶喆",
 		cover: "/music/cover/CFDA92A752393474819D22121ECC88C0.jpg",
@@ -195,7 +211,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 305,
 	},
 	{
-		id: 25,
+		id: 27,
 		title: "不死之身",
 		artist: "林俊杰",
 		cover: "/music/cover/B8D34CDF5D08B4E909AE76AD8ECFAB88.jpg",
@@ -203,7 +219,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 227,
 	},
 	{
-		id: 26,
+		id: 28,
 		title: "Legends Never Die (传奇永不熄)",
 		artist: "英雄联盟 / Against The Current",
 		cover: "/music/cover/83E502B36B494969CBD49A4D2AAB96AC.jpg",
@@ -211,7 +227,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 235,
 	},
 	{
-		id: 27,
+		id: 29,
 		title: "Miss You",
 		artist: "Erik Castro / David Lin / 左乙",
 		cover: "/music/cover/1F9A98EE2421E28ADB8BF9C2E5ECE75B.jpg",
@@ -219,7 +235,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 234,
 	},
 	{
-		id: 28,
+		id: 30,
 		title: "小镇姑娘",
 		artist: "陶喆",
 		cover: "/music/cover/7A3F9ECC73C46EAC591BAC593941682A.jpg",
@@ -227,7 +243,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 296,
 	},
 	{
-		id: 29,
+		id: 31,
 		title: "Beat on Dream on",
 		artist: "菊田知彦",
 		cover: "/music/cover/64538365F58B20C757D77A67C8796C39.jpg",
@@ -235,7 +251,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 238,
 	},
 	{
-		id: 30,
+		id: 32,
 		title: "ガイアノチカラ (盖亚的力量)",
 		artist: "田中昌之",
 		cover: "/music/cover/0FC4B54A42D5631654EB6DCFD6B99BAC.jpg",
@@ -243,7 +259,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 199,
 	},
 	{
-		id: 31,
+		id: 33,
 		title: "Gone Angels",
 		artist: "Mili",
 		cover: "/music/cover/6144F6EE3A4F951B3ACAB948A973A8D6.jpg",
@@ -251,7 +267,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 145,
 	},
 	{
-		id: 32,
+		id: 34,
 		title: "ダイゴとレナ",
 		artist: "矢野立美",
 		cover: "/music/cover/C4A397F2DD270BE4EA7988B798755CCA.jpg",
@@ -259,7 +275,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 191,
 	},
 	{
-		id: 33,
+		id: 35,
 		title: "远き呼び声の彼方へ (那来自远方的呼唤)(<M-41,M-62A>)",
 		artist: "矢野立美",
 		cover: "/music/cover/201C2D800D7AE35BDCAF833AE20D4144.jpg",
@@ -267,7 +283,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 223,
 	},
 	{
-		id: 34,
+		id: 36,
 		title: "愛のテーマ (爱的主题)",
 		artist: "矢野立美",
 		cover: "/music/cover/430F040404091A639359126D0822B9A7.jpg",
@@ -275,7 +291,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 119,
 	},
 	{
-		id: 35,
+		id: 37,
 		title: "風見鶏",
 		artist: "DEPAPEPE",
 		cover: "/music/cover/972E1C6872F4DFFEFA4655D520C7C893.jpg",
@@ -283,7 +299,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 276,
 	},
 	{
-		id: 36,
+		id: 38,
 		title: "Heavy Is the Crown",
 		artist: "Linkin Park",
 		cover: "/music/cover/3F2943382212F1582659FD8122A872D8.jpg",
@@ -291,7 +307,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 167,
 	},
 	{
-		id: 37,
+		id: 39,
 		title: "Last words",
 		artist: "Imy",
 		cover: "/music/cover/383F504EEFD0A42698B7F9063A85FC19.jpg",
@@ -299,7 +315,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 305,
 	},
 	{
-		id: 38,
+		id: 40,
 		title: "Straight into the lights",
 		artist: "Cosmograph",
 		cover: "/music/cover/965A163FE7ECBAE2741752A9E76BD90B.jpg",
@@ -307,7 +323,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 153,
 	},
 	{
-		id: 39,
+		id: 41,
 		title: "彼方へ、名もなき海辺より",
 		artist: "打打だいず / 月乃",
 		cover: "/music/cover/D57F043D8CB4C2D3518D4E2760EAE1D2.jpg",
@@ -315,7 +331,7 @@ export const LOCAL_PLAYLIST_GENERATED: Song[] = [
 		duration: 276,
 	},
 	{
-		id: 40,
+		id: 42,
 		title: "Starlight",
 		artist: "超特急",
 		cover: "/music/cover/2843A19805A8436BD6AD2472439D216C.jpg",
