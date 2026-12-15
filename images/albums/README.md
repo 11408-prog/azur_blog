@@ -141,10 +141,6 @@ public/images/albums/
 
 项目包含以下示例相册供参考：
 
-### EncryptedExample
-- **外链 + 密码**示例，当前线上可见，密码是公开的 `123456`
-- 属于待清理的模板残留，参考结构后建议删除
-
 ### ExternalExample
 - **外链图片模式**示例，`hidden: true`，不会生成页面
 
