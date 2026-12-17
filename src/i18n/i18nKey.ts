@@ -311,6 +311,7 @@ enum I18nKey {
 	fullscreenBlur = "fullscreenBlur",
 	wavesAnimation = "wavesAnimation",
 	bannerTitle = "bannerTitle",
+	bannerTypewriter = "bannerTypewriter",
 	bannerCarousel = "bannerCarousel",
 	sakuraEffect = "sakuraEffect",
 	kaomojiEffect = "kaomojiEffect",

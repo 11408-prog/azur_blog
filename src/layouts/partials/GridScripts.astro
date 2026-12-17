@@ -12,6 +12,7 @@ interface Props {
 	BANNER_HEIGHT_FULLSCREEN?: number;
 	wavesEnabled?: boolean;
 	bannerTitleEnabled?: boolean;
+	bannerTypewriterEnabled?: boolean;
 	wallpaperEnabled?: boolean;
 	postListLayoutEnabled?: boolean;
 }
@@ -24,6 +25,7 @@ const {
 	BANNER_HEIGHT_FULLSCREEN = 100,
 	wavesEnabled = true,
 	bannerTitleEnabled = true,
+	bannerTypewriterEnabled = true,
 	wallpaperEnabled = true,
 	postListLayoutEnabled = true,
 } = Astro.props;
@@ -40,6 +42,7 @@ const {
 		BANNER_HEIGHT_FULLSCREEN,
 		wavesEnabled,
 		bannerTitleEnabled,
+		bannerTypewriterEnabled,
 		wallpaperEnabled,
 		postListLayoutEnabled,
 	}}
@@ -315,6 +318,17 @@ const {
 				document.documentElement.setAttribute("data-banner-title-enabled", _titleStored);
 			} else if (document.documentElement.hasAttribute("data-banner-title-enabled")) {
 				document.documentElement.removeAttribute("data-banner-title-enabled");
+			}
+		}
+		// 同步 banner 打字机效果状态：配置 enable 优先，其次 localStorage
+		if (!bannerTypewriterEnabled) {
+			document.documentElement.setAttribute("data-banner-typewriter-enabled", "false");
+		} else {
+			var _twStored = localStorage.getItem("bannerTypewriterEnabled");
+			if (_twStored !== null) {
+				document.documentElement.setAttribute("data-banner-typewriter-enabled", _twStored);
+			} else if (document.documentElement.hasAttribute("data-banner-typewriter-enabled")) {
+				document.documentElement.removeAttribute("data-banner-typewriter-enabled");
 			}
 		}
 

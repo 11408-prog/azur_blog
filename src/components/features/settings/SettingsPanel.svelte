@@ -10,6 +10,7 @@ import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import {
 	getDefaultBannerTitleEnabled,
+	getDefaultBannerTypewriterEnabled,
 	getDefaultHue,
 	getDefaultOverlayBlur,
 	getDefaultOverlayCardOpacity,
@@ -17,12 +18,14 @@ import {
 	getDefaultWavesEnabled,
 	getHue,
 	getStoredBannerTitleEnabled,
+	getStoredBannerTypewriterEnabled,
 	getStoredOverlayBlur,
 	getStoredOverlayCardOpacity,
 	getStoredOverlayOpacity,
 	getStoredWallpaperMode,
 	getStoredWavesEnabled,
 	setBannerTitleEnabled,
+	setBannerTypewriterEnabled,
 	setHue,
 	setOverlayBlur,
 	setOverlayCardOpacity,
@@ -66,7 +69,11 @@ const isWavesSwitchable =
 const isBannerTitleSwitchable =
 	(siteConfig.banner?.homeText?.enable ?? false) &&
 	(siteConfig.banner?.homeText?.switchable ?? false);
-const hasBannerSettings = isWavesSwitchable || isBannerTitleSwitchable;
+const isBannerTypewriterSwitchable =
+	(siteConfig.banner?.homeText?.enable ?? false) &&
+	(siteConfig.banner?.homeText?.switchable ?? false);
+const hasBannerSettings =
+	isWavesSwitchable || isBannerTitleSwitchable || isBannerTypewriterSwitchable;
 
 const showModeValue = siteConfig.wallpaperMode.showModeSwitchOnMobile;
 let isMobile = $state(false);
@@ -99,6 +106,8 @@ let wavesEnabled = $state(getDefaultWavesEnabled());
 const defaultWavesEnabled = getDefaultWavesEnabled();
 let bannerTitleEnabled = $state(getDefaultBannerTitleEnabled());
 const defaultBannerTitleEnabled = getDefaultBannerTitleEnabled();
+let bannerTypewriterEnabled = $state(getDefaultBannerTypewriterEnabled());
+const defaultBannerTypewriterEnabled = getDefaultBannerTypewriterEnabled();
 
 let overlaySettingsIsDefault = $derived(
 	(!isOverlayOpacitySwitchable || overlayOpacity === defaultOverlayOpacity) &&
@@ -110,6 +119,8 @@ let overlaySettingsIsDefault = $derived(
 let bannerSettingsIsDefault = $derived(
 	(!isBannerTitleSwitchable ||
 		bannerTitleEnabled === defaultBannerTitleEnabled) &&
+		(!isBannerTypewriterSwitchable ||
+			bannerTypewriterEnabled === defaultBannerTypewriterEnabled) &&
 		(!isWavesSwitchable || wavesEnabled === defaultWavesEnabled),
 );
 
@@ -150,6 +161,13 @@ function resetBannerSettings() {
 		bannerTitleEnabled = defaultBannerTitleEnabled;
 		setBannerTitleEnabled(defaultBannerTitleEnabled);
 	}
+	if (
+		isBannerTypewriterSwitchable &&
+		bannerTypewriterEnabled !== defaultBannerTypewriterEnabled
+	) {
+		bannerTypewriterEnabled = defaultBannerTypewriterEnabled;
+		setBannerTypewriterEnabled(defaultBannerTypewriterEnabled);
+	}
 	if (isWavesSwitchable && wavesEnabled !== defaultWavesEnabled) {
 		wavesEnabled = defaultWavesEnabled;
 		setWavesEnabled(defaultWavesEnabled);
@@ -164,6 +182,11 @@ function toggleWavesEnabled() {
 function toggleBannerTitleEnabled() {
 	bannerTitleEnabled = !bannerTitleEnabled;
 	setBannerTitleEnabled(bannerTitleEnabled);
+}
+
+function toggleBannerTypewriterEnabled() {
+	bannerTypewriterEnabled = !bannerTypewriterEnabled;
+	setBannerTypewriterEnabled(bannerTypewriterEnabled);
 }
 
 function switchWallpaperMode(newMode: WALLPAPER_MODE) {
@@ -205,6 +228,7 @@ onMount(() => {
 	overlayCardOpacity = getStoredOverlayCardOpacity();
 	wavesEnabled = getStoredWavesEnabled();
 	bannerTitleEnabled = getStoredBannerTitleEnabled();
+	bannerTypewriterEnabled = getStoredBannerTypewriterEnabled();
 
 	refreshAllRangeProgress();
 	checkMobile();
@@ -484,6 +508,23 @@ $effect(() => {
 						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
 							class:left-0.5={!bannerTitleEnabled}
 							class:left-5={bannerTitleEnabled}></div>
+					</div>
+				</button>
+				{/if}
+				{#if isBannerTypewriterSwitchable}
+				<button
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class:bg-(--btn-regular-bg-hover)={bannerTypewriterEnabled}
+					onclick={toggleBannerTypewriterEnabled}
+				>
+					<Icon icon="mdi:typewriter" class="text-[1.25rem] shrink-0" />
+					<span class="text-sm flex-1">{i18n(I18nKey.bannerTypewriter)}</span>
+					<div class="w-10 h-5 rounded-full transition-all duration-200 relative"
+						class:bg-(--primary)={bannerTypewriterEnabled}
+						class:bg-(--btn-regular-bg-active)={!bannerTypewriterEnabled}>
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+							class:left-0.5={!bannerTypewriterEnabled}
+							class:left-5={bannerTypewriterEnabled}></div>
 					</div>
 				</button>
 				{/if}

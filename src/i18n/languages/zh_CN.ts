@@ -319,6 +319,7 @@ export const zh_CN: Translation = {
 	[Key.fullscreenBlur]: "背景模糊",
 	[Key.wavesAnimation]: "水波纹动画",
 	[Key.bannerTitle]: "横幅标题",
+	[Key.bannerTypewriter]: "打字机效果",
 	[Key.bannerCarousel]: "横幅轮播",
 	[Key.sakuraEffect]: "樱花特效",
 	[Key.kaomojiEffect]: "颜文字特效",
