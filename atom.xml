@@ -5,7 +5,24 @@
   <link href="https://11408-prog.github.io/" rel="alternate" type="text/html"/>
   <link href="https://11408-prog.github.io/atom.xml" rel="self" type="application/atom+xml"/>
   <id>https://11408-prog.github.io/</id>
-  <updated>2026-12-13T00:00:00.000Z</updated>
+  <updated>2026-12-17T00:00:00.000Z</updated>
+  <entry>
+    <title>图像爬虫制作留档</title>
+    <link href="https://11408-prog.github.io/azur_blog/posts/qt/%E5%9B%BE%E5%83%8F%E7%88%AC%E8%99%AB%E5%88%B6%E4%BD%9C%E7%95%99%E6%A1%A3/" rel="alternate" type="text/html"/>
+    <id>https://11408-prog.github.io/azur_blog/posts/qt/%E5%9B%BE%E5%83%8F%E7%88%AC%E8%99%AB%E5%88%B6%E4%BD%9C%E7%95%99%E6%A1%A3/</id>
+    <published>2026-12-17T00:00:00.000Z</published>
+    <updated>2026-12-17T00:00:00.000Z</updated>
+    <summary>在使用github上某开源爬虫项目后心血来潮想使用qt制作一个爬虫软件，主要是为了增加可视化效果。同时将爬虫相关的代码封装在后端，用起来更方便。</summary>
+    <content type="html"><![CDATA[<p>该项目前端和制作流程参考之前制作的一个项目（azur_agent）,elawidgettools，后端参考开源项目PixivUtil2。使用的技术栈为QT。目标是能够爬取p站以及一些常见图片网站的图片，同时具有打包分享给别人的能力。</p>
+<p>这是目前的框架。暂时不具备下载图片的能力。</p>
+<img src="https://11408-prog.github.io/azur_blog/img/%E5%9B%BE%E5%83%8F%E7%88%AC%E8%99%AB%E5%88%B6%E4%BD%9C%E7%95%99%E6%A1%A3/1.png" alt="1" loading="lazy" decoding="async" />
+<p>QT对于中文比较敏感，所以文件夹尽量用英文。</p>
+<p>放弃了，原因如下：</p>
+<p>1.在借助ai的前提下，封装没有意义，不如直接让ai处理</p>
+<p>2.由于未知原因下载速度极慢，不如直接手动下载</p>]]></content>
+    <author><name>灰色幽灵</name></author>
+    <category term="学习"/>
+  </entry>
   <entry>
     <title>关于投资亏损的复盘</title>
     <link href="https://11408-prog.github.io/azur_blog/posts/%E6%8A%95%E8%B5%84/%E5%85%B3%E4%BA%8E%E6%8A%95%E8%B5%84%E4%BA%8F%E6%8D%9F%E7%9A%84%E5%A4%8D%E7%9B%98/" rel="alternate" type="text/html"/>
