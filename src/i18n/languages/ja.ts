@@ -231,6 +231,7 @@ export const ja: Translation = {
 	[Key.fullscreenBlur]: "背景のぼかし",
 	[Key.wavesAnimation]: "ウェーブアニメーション",
 	[Key.bannerTitle]: "バナータイトル",
+	[Key.bannerTypewriter]: "タイプライター効果",
 	[Key.bannerCarousel]: "バナーカルーセル",
 	[Key.sakuraEffect]: "桜エフェクト",
 	[Key.kaomojiEffect]: "顔文字エフェクト",

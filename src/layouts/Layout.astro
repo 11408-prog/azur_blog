@@ -152,6 +152,7 @@ const bannerOffset =
 	data-overlayscrollbars-initialize
 	data-waves-config-enabled={siteConfig.banner?.waves?.enable ? "true" : "false"}
 	data-banner-title-config-enabled={siteConfig.banner?.homeText?.enable ? "true" : "false"}
+	data-banner-typewriter-config-enabled={siteConfig.banner?.homeText?.enable ? "true" : "false"}
 	data-post-list-layout-enabled={siteConfig.postListLayout?.enable ? "true" : "false"}
 	data-layout-variant={layoutVariant}
 	data-ultrawide-post={siteConfig.ultrawidePostLayout?.enable ? "true" : "false"}
@@ -184,6 +185,13 @@ const bannerOffset =
 					} else {
 						var t = localStorage.getItem("bannerTitleEnabled");
 						if (t !== null) html.setAttribute("data-banner-title-enabled", t);
+					}
+					var ctw = html.getAttribute("data-banner-typewriter-config-enabled");
+					if (ctw === "false") {
+						html.setAttribute("data-banner-typewriter-enabled", "false");
+					} else {
+						var tw = localStorage.getItem("bannerTypewriterEnabled");
+						if (tw !== null) html.setAttribute("data-banner-typewriter-enabled", tw);
 					}
 				} catch(e) {}
 			})();

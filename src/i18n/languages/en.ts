@@ -229,6 +229,7 @@ export const en: Translation = {
 	[Key.fullscreenBlur]: "Background Blur",
 	[Key.wavesAnimation]: "Waves Animation",
 	[Key.bannerTitle]: "Banner Title",
+	[Key.bannerTypewriter]: "Typewriter Effect",
 	[Key.bannerCarousel]: "Banner Carousel",
 	[Key.sakuraEffect]: "Sakura Effect",
 	[Key.kaomojiEffect]: "Kaomoji Effect",

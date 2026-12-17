@@ -321,6 +321,7 @@ export const zh_TW: Translation = {
 	[Key.fullscreenBlur]: "背景模糊",
 	[Key.wavesAnimation]: "水波紋動畫",
 	[Key.bannerTitle]: "橫幅標題",
+	[Key.bannerTypewriter]: "打字機效果",
 	[Key.bannerCarousel]: "橫幅輪播",
 	[Key.sakuraEffect]: "櫻花特效",
 	[Key.kaomojiEffect]: "顏文字特效",

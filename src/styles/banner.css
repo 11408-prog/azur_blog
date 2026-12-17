@@ -350,7 +350,14 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
 html[data-waves-enabled="false"] #header-waves {
 	display: none !important;
 }
-html[data-banner-title-enabled="false"] .banner-text-overlay {
+/* 标题与打字机副标题解耦：各自独立控制显隐，两个都关时整层隐藏 */
+html[data-banner-title-enabled="false"] .banner-text-overlay .banner-title {
+	display: none !important;
+}
+html[data-banner-typewriter-enabled="false"] .banner-text-overlay .banner-subtitle {
+	display: none !important;
+}
+html[data-banner-title-enabled="false"][data-banner-typewriter-enabled="false"] .banner-text-overlay {
 	display: none !important;
 }
 

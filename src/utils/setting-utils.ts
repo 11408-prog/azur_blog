@@ -382,6 +382,29 @@ export function setBannerTitleEnabled(enabled: boolean): void {
 	);
 }
 
+// ─── Banner Typewriter (subtitle) ───────────────────────────
+
+export function getDefaultBannerTypewriterEnabled(): boolean {
+	return siteConfig.banner?.homeText?.enable ?? true;
+}
+
+export function getStoredBannerTypewriterEnabled(): boolean {
+	if (!getDefaultBannerTypewriterEnabled()) return false;
+	const stored = localStorage.getItem("bannerTypewriterEnabled");
+	return stored !== null ? stored === "true" : true;
+}
+
+export function setBannerTypewriterEnabled(enabled: boolean): void {
+	localStorage.setItem("bannerTypewriterEnabled", String(enabled));
+	document.documentElement.setAttribute(
+		"data-banner-typewriter-enabled",
+		String(enabled),
+	);
+	window.dispatchEvent(
+		new CustomEvent("banner-typewriter-toggle", { detail: { enabled } }),
+	);
+}
+
 // ─── Banner Carousel ─────────────────────────────────────────
 
 export function getDefaultBannerCarouselEnabled(): boolean {
