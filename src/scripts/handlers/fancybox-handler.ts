@@ -53,6 +53,7 @@ export class FancyboxHandler {
 		return (
 			document.querySelector(FANCYBOX_SELECTORS.albumImages) !== null ||
 			document.querySelector(FANCYBOX_SELECTORS.imageGrids) !== null ||
+			document.querySelector(FANCYBOX_SELECTORS.photoDetail) !== null ||
 			document.querySelector(FANCYBOX_SELECTORS.albumLinks) !== null ||
 			document.querySelector(FANCYBOX_SELECTORS.singleFancybox) !== null
 		);
@@ -97,9 +98,53 @@ export class FancyboxHandler {
 		});
 		this.boundSelectors.push(FANCYBOX_SELECTORS.albumLinks);
 
+		// 照片详情页的灯箱：禁用内部缩放（缩放后拖拽/点击关闭会失效），点画面任意处或关闭按钮退出
+		this.Fancybox.bind(
+			FANCYBOX_SELECTORS.photoDetail,
+			this.createPhotoDetailConfig(commonConfig),
+		);
+		this.boundSelectors.push(FANCYBOX_SELECTORS.photoDetail);
+
 		// 绑定单独的 fancybox 图片
 		this.Fancybox.bind(FANCYBOX_SELECTORS.singleFancybox, commonConfig);
 		this.boundSelectors.push(FANCYBOX_SELECTORS.singleFancybox);
+	}
+
+	/**
+	 * 照片详情页灯箱配置：
+	 * - 注意 Fancybox 6 的图像 slide 仍依赖 Zoomable 插件渲染，不能设成 false（否则图片只显示 alt 文本）
+	 * - 把单击/滚轮缩放关掉（避免误触后进入缩放态导致拖拽关闭失效），工具栏只保留关闭按钮
+	 * - 配合 CSS 里 pointer-events: none，点图片本身也会落到 backdropClick 关闭
+	 */
+	private createPhotoDetailConfig(commonConfig: FancyboxConfig): FancyboxConfig {
+		const carouselConfig = commonConfig.Carousel ?? {};
+
+		return {
+			...commonConfig,
+			mainClass: "photo-detail-lightbox-container",
+			backdropClick: "close",
+			dragToClose: true,
+			Carousel: {
+				...carouselConfig,
+				infinite: false,
+				Thumbs: false,
+				Zoomable: {
+					Panzoom: {
+						maxScale: 3,
+						minScale: 1,
+						clickAction: false,
+						wheelAction: false,
+					},
+				},
+				Toolbar: {
+					display: {
+						left: [],
+						middle: [],
+						right: ["close"],
+					},
+				},
+			},
+		};
 	}
 
 	/**

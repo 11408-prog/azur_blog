@@ -10,6 +10,7 @@ import I18nKey from "../../../i18n/i18nKey";
 import { i18n } from "../../../i18n/translation";
 import type { AlbumGroup, Photo } from "../../../types/album";
 import { scanAlbums } from "../../../utils/album-scanner";
+import { getAlbumPhotoUrl } from "../../../utils/album-url";
 
 if (!siteConfig.featurePages.albums) {
 	return Astro.redirect("/404/");
@@ -37,10 +38,11 @@ const isEncrypted = !!album.password;
 let encryptedPhotoData = "";
 if (isEncrypted) {
 	const photoHtml = album.photos
-		.map(
-			(photo: Photo) =>
-				`<div class="gallery-masonry-item"><a data-fancybox="album-${album.id}" href="${photo.src}" data-caption="${photo.alt || photo.title || ""}"><img src="${photo.src}" alt="${photo.alt || photo.title || ""}" loading="lazy" decoding="async" class="w-full rounded-lg" /></a></div>`,
-		)
+		.map((photo: Photo, index: number) => {
+			const href = getAlbumPhotoUrl(album.id, index);
+			const alt = String(photo.alt || photo.title || "").replaceAll('"', "&quot;");
+			return `<div class="gallery-masonry-item"><a href="${href}" class="block rounded-lg overflow-hidden"><img src="${photo.src}" alt="${alt}" loading="lazy" decoding="async" class="w-full rounded-lg" /></a></div>`;
+		})
 		.join("");
 	const wrappedHtml = `<div class="gallery-masonry">${photoHtml}</div>`;
 	encryptedPhotoData = encryptContent(wrappedHtml, String(album.password));
@@ -183,14 +185,16 @@ if (isEncrypted) {
 					<PasswordProtection
 						encryptedContent={encryptedPhotoData}
 						hint={album.passwordHint}
+						sessionStorageKey={`album-password-${album.id}`}
 					/>
 				) : album.photos.length > 0 ? (
 					<div class="gallery-masonry">
-						{album.photos.map((photo: Photo) => (
+						{album.photos.map((photo: Photo, index: number) => (
 							<PhotoCard
 								src={photo.src}
 								alt={photo.alt || photo.title || ""}
 								albumId={album.id}
+								href={getAlbumPhotoUrl(album.id, index)}
 							/>
 						))}
 					</div>

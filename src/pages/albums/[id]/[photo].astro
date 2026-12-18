@@ -1,0 +1,252 @@
+---
+import PasswordProtection from "@components/features/auth/PasswordProtection.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { encryptContent } from "@utils/crypto-utils";
+import { Icon } from "astro-icon/components";
+
+import albumSimilarityData from "../../../data/album-similarity.json";
+import { siteConfig, withBase } from "../../../config";
+import I18nKey from "../../../i18n/i18nKey";
+import { i18n } from "../../../i18n/translation";
+import type { AlbumGroup } from "../../../types/album";
+import { scanAlbums } from "../../../utils/album-scanner";
+import {
+	type AlbumSignatureMap,
+	rankRelatedPhotos,
+} from "../../../utils/album-similarity";
+import { getAlbumPhotoUrl } from "../../../utils/album-url";
+
+if (!siteConfig.featurePages.albums) {
+	return Astro.redirect(withBase("/404/"));
+}
+
+export const getStaticPaths = async () => {
+	const albumsData = await scanAlbums();
+	return albumsData.flatMap((album) =>
+		album.photos.map((_, index) => ({
+			params: { id: album.id, photo: String(index + 1) },
+			props: { album, photoIndex: index },
+		})),
+	);
+};
+
+interface Props {
+	album: AlbumGroup;
+	photoIndex: number;
+}
+
+const { album, photoIndex } = Astro.props;
+const total = album.photos.length;
+const photo = album.photos[photoIndex];
+
+if (!photo) {
+	return Astro.redirect(withBase("/404/"));
+}
+
+const albumHref = withBase(`/albums/${album.id}/`);
+const pageTitle = `${album.title} · ${photoIndex + 1}/${total}`;
+const pageDescription = photo.description || album.description || album.title;
+
+const labels = {
+	backToAlbum: i18n(I18nKey.albumsBackToAlbum),
+	prev: i18n(I18nKey.albumsPhotoPrev),
+	next: i18n(I18nKey.albumsPhotoNext),
+	zoom: i18n(I18nKey.albumsPhotoZoom),
+	related: i18n(I18nKey.albumsPhotoRelated),
+	viewAll: i18n(I18nKey.albumsViewAll),
+	album: i18n(I18nKey.albums),
+	photosCount: i18n(I18nKey.albumsPhotosCount),
+};
+
+function escapeHtml(value: unknown): string {
+	return String(value ?? "")
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("'", "&#39;");
+}
+
+function svgIcon(path: string, className: string): string {
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${className}" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+
+const icons = {
+	left: "M15 18l-6-6 6-6",
+	right: "M9 18l6-6-6-6",
+	zoom: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7",
+};
+
+function renderTag(tag: string): string {
+	return `<span class="rounded-md bg-(--primary)/10 px-2 py-1 text-xs font-medium text-(--primary)">#${escapeHtml(tag)}</span>`;
+}
+
+function renderRelatedCard(target: AlbumGroup, index: number): string {
+	const cardPhoto = target.photos[index];
+	const alt = cardPhoto.alt || cardPhoto.title || "";
+	const href = getAlbumPhotoUrl(target.id, index);
+	return `<a href="${escapeHtml(href)}" class="group block aspect-square overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-800" title="${escapeHtml(alt)}"><img src="${escapeHtml(cardPhoto.src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" /></a>`;
+}
+
+/**
+ * 生成 Pixiv 风格照片详情页的主体 HTML。
+ * 加密相册要把这段 HTML 整体加密，所以统一用字符串构建，非加密页也复用同一份。
+ */
+function renderPhotoDetail(): string {
+	const prevIndex = photoIndex > 0 ? photoIndex - 1 : -1;
+	const nextIndex = photoIndex < total - 1 ? photoIndex + 1 : -1;
+	const caption = photo.alt || photo.title || album.title || "";
+	const description = photo.description || album.description || "";
+	const albumTags = Array.isArray(album.tags) ? album.tags : [];
+	const photoDate = photo.date || album.date || "";
+	const photoLocation = photo.location || album.location || "";
+
+	// 同相册按相似度推荐（dHash + 色调网格 + 同 Pixiv 作品 id），由构建前脚本生成签名
+	const related = rankRelatedPhotos(
+		album,
+		photoIndex,
+		albumSimilarityData as unknown as AlbumSignatureMap,
+		8,
+	);
+
+	const prevUrl =
+		prevIndex >= 0 ? escapeHtml(getAlbumPhotoUrl(album.id, prevIndex)) : "";
+	const nextUrl =
+		nextIndex >= 0 ? escapeHtml(getAlbumPhotoUrl(album.id, nextIndex)) : "";
+
+	const prevIcon = svgIcon(icons.left, "h-4 w-4");
+	const nextIcon = svgIcon(icons.right, "h-4 w-4");
+	const prevLabel = escapeHtml(labels.prev);
+	const nextLabel = escapeHtml(labels.next);
+
+	const prevLink = prevUrl
+		? `<a href="${prevUrl}" class="btn-regular justify-center gap-1.5 rounded-lg px-3 py-2 text-sm">${prevIcon}${prevLabel}</a>`
+		: `<span class="btn-regular pointer-events-none justify-center gap-1.5 rounded-lg px-3 py-2 text-sm opacity-40">${prevIcon}${prevLabel}</span>`;
+
+	const nextLink = nextUrl
+		? `<a href="${nextUrl}" class="btn-regular justify-center gap-1.5 rounded-lg px-3 py-2 text-sm">${nextLabel}${nextIcon}</a>`
+		: `<span class="btn-regular pointer-events-none justify-center gap-1.5 rounded-lg px-3 py-2 text-sm opacity-40">${nextLabel}${nextIcon}</span>`;
+
+	const tagsHtml =
+		albumTags.length > 0
+			? `<div class="flex flex-wrap gap-2">${albumTags.map(renderTag).join("")}</div>`
+			: "";
+
+	const metaParts: string[] = [];
+	if (photoDate) metaParts.push(`<span>${escapeHtml(photoDate)}</span>`);
+	if (photoLocation)
+		metaParts.push(`<span>${escapeHtml(photoLocation)}</span>`);
+	metaParts.push(`<span>${total} ${escapeHtml(labels.photosCount)}</span>`);
+	const metaHtml = metaParts.join('<span class="opacity-40">·</span>');
+
+	const src = escapeHtml(photo.src);
+	const alt = escapeHtml(caption);
+	const albumTitle = escapeHtml(album.title);
+	const albumCover = escapeHtml(album.cover);
+	const albumHrefEscaped = escapeHtml(albumHref);
+	const viewAll = escapeHtml(labels.viewAll);
+	const albumWord = escapeHtml(labels.album);
+	const zoomLabel = escapeHtml(labels.zoom);
+	const photosCount = escapeHtml(labels.photosCount);
+	const descHtml = description
+		? `<p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">${escapeHtml(description)}</p>`
+		: "";
+
+	const artworkHtml = `<div class="card-base w-full overflow-hidden">
+  <div class="flex flex-col lg:flex-row">
+    <div class="relative flex min-h-[260px] flex-1 items-center justify-center bg-neutral-100/80 p-3 sm:min-h-[380px] sm:p-6 lg:min-h-[520px] dark:bg-neutral-900/60">
+      <a href="${src}" data-no-swup data-fancybox="photo-${escapeHtml(album.id)}-${photoIndex + 1}-img" data-caption="${alt}" class="photo-detail-lightbox block max-w-full cursor-zoom-in">
+        <img src="${src}" alt="${alt}" loading="eager" decoding="async" class="block h-auto max-h-[72vh] w-auto max-w-full rounded-lg object-contain shadow-sm" />
+      </a>
+    </div>
+    <aside class="flex w-full shrink-0 flex-col gap-4 border-t border-neutral-200/70 p-5 dark:border-neutral-800 lg:w-[320px] lg:border-l lg:border-t-0">
+      <div class="flex items-center justify-between gap-3">
+        <a href="${albumHrefEscaped}" class="flex min-w-0 items-center gap-3">
+          <img src="${albumCover}" alt="${albumTitle}" class="h-11 w-11 shrink-0 rounded-full object-cover" />
+          <div class="min-w-0">
+            <div class="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">${albumTitle}</div>
+            <div class="text-xs text-neutral-500 dark:text-neutral-400">${albumWord} · ${total} ${photosCount}</div>
+          </div>
+        </a>
+        <a href="${albumHrefEscaped}" class="shrink-0 rounded-full bg-(--btn-regular-bg) px-3 py-1.5 text-xs font-medium text-(--btn-content) transition-colors hover:bg-(--btn-regular-bg-hover)">${viewAll}</a>
+      </div>
+      <div class="h-px bg-neutral-200/70 dark:bg-neutral-800"></div>
+      <div>
+        <h1 class="text-xl font-bold leading-snug text-neutral-900 dark:text-neutral-100 sm:text-2xl">${albumTitle}</h1>
+        <p class="mt-1.5 text-sm tabular-nums text-neutral-500 dark:text-neutral-400">${photoIndex + 1} / ${total}</p>
+        ${descHtml}
+      </div>
+      ${tagsHtml}
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">${metaHtml}</div>
+      <div class="mt-auto flex flex-col gap-2.5 pt-2">
+        <a href="${src}" data-no-swup data-fancybox="photo-${escapeHtml(album.id)}-${photoIndex + 1}-zoom" data-caption="${alt}" class="photo-detail-lightbox inline-flex w-full items-center justify-center gap-2 rounded-lg bg-(--primary) px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90">${svgIcon(icons.zoom, "h-4 w-4")}${zoomLabel}</a>
+        <div class="grid grid-cols-2 gap-2">${prevLink}${nextLink}</div>
+      </div>
+    </aside>
+  </div>
+</div>`;
+
+	if (related.length === 0) {
+		return artworkHtml;
+	}
+
+	const cardsHtml = related
+		.map((i) => renderRelatedCard(album, i))
+		.join("");
+	const relatedHtml = `<section class="mt-6">
+  <div class="mb-3 flex items-center justify-between gap-3">
+    <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">${escapeHtml(labels.related)}</h2>
+    <a href="${albumHrefEscaped}" class="text-sm font-medium text-(--primary) hover:underline">${viewAll} (${total})</a>
+  </div>
+  <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">${cardsHtml}</div>
+</section>`;
+
+	return artworkHtml + relatedHtml;
+}
+
+const detailHtml = renderPhotoDetail();
+const isEncrypted = Boolean(album.password);
+const encryptedContent = album.password
+	? encryptContent(detailHtml, album.password)
+	: "";
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription}>
+	<script>
+		import("../../../scripts/right-sidebar-layout.js");
+		import { loadIconify } from "../../../utils/icon-loader";
+
+		loadIconify().catch((error) => {
+			console.error("Failed to load Iconify:", error);
+		});
+	</script>
+
+	<div class="w-full">
+		<div class="mb-3 flex items-center justify-between gap-3 px-1">
+			<a
+				href={albumHref}
+				class="inline-flex items-center gap-1.5 text-sm text-neutral-600 transition-colors hover:text-(--primary) dark:text-neutral-300"
+			>
+				<Icon name="material-symbols:arrow-back" class="text-base" />
+				{labels.backToAlbum}
+			</a>
+			<span class="text-sm tabular-nums text-neutral-500 dark:text-neutral-400">
+				{photoIndex + 1} / {total}
+			</span>
+		</div>
+
+		{
+			isEncrypted ? (
+				<div class="w-full">
+					<PasswordProtection
+						encryptedContent={encryptedContent}
+						hint={album.passwordHint}
+						sessionStorageKey={`album-password-${album.id}`}
+					/>
+				</div>
+			) : (
+				<Fragment set:html={detailHtml} />
+			)
+		}
+	</div>
+</MainGridLayout>

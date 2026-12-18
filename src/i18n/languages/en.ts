@@ -140,6 +140,12 @@ export const en: Translation = {
 	[Key.albumsPhotosCount]: "photos",
 	[Key.albumsFilterAll]: "All",
 	[Key.albumsNoResults]: "No matching albums",
+	[Key.albumsBackToAlbum]: "Back to Album",
+	[Key.albumsPhotoPrev]: "Previous",
+	[Key.albumsPhotoNext]: "Next",
+	[Key.albumsPhotoZoom]: "View larger",
+	[Key.albumsPhotoRelated]: "More from this album",
+	[Key.albumsViewAll]: "View all",
 
 	// Projects Page
 	[Key.projects]: "Projects",

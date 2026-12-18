@@ -1,4 +1,9 @@
 /* Fancybox 自定义样式 */
+
+/* 照片详情页灯箱：点图片本身也冒泡到 slide → 触发 backdropClick 关闭 */
+.fancybox__container.photo-detail-lightbox-container .fancybox__slide > * {
+  pointer-events: none;
+}
 .fancybox__container {
   --fancybox-bg: rgba(0, 0, 0, 0.9);
   --fancybox-thumbs-width: 64px;

@@ -141,6 +141,12 @@ export const ja: Translation = {
 	[Key.albumsPhotosCount]: "件の写真",
 	[Key.albumsFilterAll]: "すべて",
 	[Key.albumsNoResults]: "一致するアルバムはありません",
+	[Key.albumsBackToAlbum]: "アルバムに戻る",
+	[Key.albumsPhotoPrev]: "前の写真",
+	[Key.albumsPhotoNext]: "次の写真",
+	[Key.albumsPhotoZoom]: "拡大表示",
+	[Key.albumsPhotoRelated]: "このアルバムの他の写真",
+	[Key.albumsViewAll]: "すべて見る",
 
 	// プロジェクトページ
 	[Key.projects]: "プロジェクト",

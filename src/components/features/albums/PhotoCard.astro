@@ -1,15 +1,14 @@
 ---
 import type { PhotoCardProps } from "./types";
 
-const { src, alt = "", albumId } = Astro.props as PhotoCardProps;
+const { src, alt = "", href } = Astro.props as PhotoCardProps;
 ---
 
 <div class="gallery-photo-card break-inside-avoid mb-3">
-	<div
-		data-fancybox={`gallery-${albumId}`}
-		data-src={src}
-		data-type="image"
+	<a
+		href={href}
 		class="block rounded-xl overflow-hidden group cursor-pointer"
+		aria-label={alt}
 	>
 		<img
 			src={src}
@@ -18,5 +17,5 @@ const { src, alt = "", albumId } = Astro.props as PhotoCardProps;
 			decoding="async"
 			class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
 		/>
-	</div>
+	</a>
 </div>
