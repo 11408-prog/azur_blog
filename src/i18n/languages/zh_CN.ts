@@ -130,6 +130,12 @@ export const zh_CN: Translation = {
 	[Key.albumsPhotosCount]: "张照片",
 	[Key.albumsFilterAll]: "全部",
 	[Key.albumsNoResults]: "没有匹配的相册",
+	[Key.albumsBackToAlbum]: "返回相册",
+	[Key.albumsPhotoPrev]: "上一张",
+	[Key.albumsPhotoNext]: "下一张",
+	[Key.albumsPhotoZoom]: "放大查看",
+	[Key.albumsPhotoRelated]: "同相册其他照片",
+	[Key.albumsViewAll]: "查看全部",
 
 	// 设备页面
 	[Key.devices]: "我的设备",

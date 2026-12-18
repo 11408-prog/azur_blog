@@ -221,7 +221,10 @@ export const FANCYBOX_SELECTORS = {
 	// 相册链接
 	albumLinks: ".moment-images a[data-fancybox]",
 
+	// 照片详情页的“放大查看”灯箱（无内部缩放，点画面任意处即可关闭）
+	photoDetail: ".photo-detail-lightbox",
+
 	// 单独的 fancybox 图片
 	singleFancybox:
-		"[data-fancybox]:not(.moment-images a):not(.image-grid [data-fancybox])",
+		"[data-fancybox]:not(.moment-images a):not(.image-grid [data-fancybox]):not(.photo-detail-lightbox)",
 } as const;

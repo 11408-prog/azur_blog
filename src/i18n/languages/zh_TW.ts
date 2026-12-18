@@ -135,6 +135,12 @@ export const zh_TW: Translation = {
 	[Key.albumsPhotosCount]: "張照片",
 	[Key.albumsFilterAll]: "全部",
 	[Key.albumsNoResults]: "沒有相符的相簿",
+	[Key.albumsBackToAlbum]: "返回相簿",
+	[Key.albumsPhotoPrev]: "上一張",
+	[Key.albumsPhotoNext]: "下一張",
+	[Key.albumsPhotoZoom]: "放大檢視",
+	[Key.albumsPhotoRelated]: "同相簿其他照片",
+	[Key.albumsViewAll]: "查看全部",
 
 	// 專案展示頁面
 	[Key.projects]: "專案展示",

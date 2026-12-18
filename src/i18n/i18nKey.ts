@@ -126,6 +126,12 @@ enum I18nKey {
 	albumsPhotosCount = "albumsPhotosCount",
 	albumsFilterAll = "albumsFilterAll",
 	albumsNoResults = "albumsNoResults",
+	albumsBackToAlbum = "albumsBackToAlbum",
+	albumsPhotoPrev = "albumsPhotoPrev",
+	albumsPhotoNext = "albumsPhotoNext",
+	albumsPhotoZoom = "albumsPhotoZoom",
+	albumsPhotoRelated = "albumsPhotoRelated",
+	albumsViewAll = "albumsViewAll",
 
 	// 设备页面
 	devices = "devices",

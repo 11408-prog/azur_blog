@@ -131,6 +131,11 @@ export class SwupManager {
 			},
 		});
 
+		// 加密内容解密后可能新插入 [data-fancybox]（相册照片详情页、加密文章等）
+		window.addEventListener("fancybox:refresh", () => {
+			void initFancybox();
+		});
+
 		// 如果 Swup 已经就绪，直接设置钩子
 		if (window?.swup?.hooks) {
 			initFancybox();
