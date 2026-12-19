@@ -61,18 +61,11 @@ grep -rnE '(href|src|action)="/[a-zA-Z]' src --include=*.astro | grep -v withBas
 
 两个坑：**`data-src`（灯箱大图）和 `src` 必须一起改**，只改 `src` 会出现「缩略图正常、点开大图 404」；另外 `withBase` 对不以 `/` 开头的字符串原样返回，所以外链 `https://...` 不需要特殊判断。
 
-## 当前还没改的地方
+**6. 典型案例（2026-12-19 修）**：`Banner.astro` 和 `FullscreenWallpaper.astro` 的**单图模式**（`<script is:inline define:vars>` 里手写 `<img src>`）最初直接用了 `banner.src` 的裸路径 `/assets/desktop-banner/background.jpg`，没有走 `ViewportImage`（轮播模式会自动 `publicImageUrl` 补 base），结果子路径下请求域名根的 `/assets/...` → 404，背景图不显示。已改成 `withBase` 后再传入 `define:vars`。以后新增这类内联拼接图片 URL 的脚本，都要手动补 `withBase`。
 
-2026-11-05 自查，下面 4 个页面（外加已关闭的 `friends.astro` 里的 `/js/friends-page-handler.js`）里的 `<script is:inline src="/js/...">` 还是手写的根路径：
+## 已修复的页面
 
-| 文件 | 脚本 |
-| --- | --- |
-| `src/pages/skills.astro` | `/js/filter-tabs-handler.js` |
-| `src/pages/projects.astro` | `/js/filter-tabs-handler.js` |
-| `src/pages/timeline.astro` | `/js/filter-tabs-handler.js` |
-| `src/pages/devices.astro` | `/js/devices-page-handler.js` |
-
-它们对应的功能页**目前都关着**（见 [02](./02-项目结构与配置速查.md)），所以线上没有暴露。**启用其中任何一个之前，先改成 `src={withBase("/js/...")}`**。
+- `skills` / `projects` / `timeline` / `devices` / `friends` 的 `<script is:inline src=...>` 均已在 2026-12-14 改成 `withBase("/js/...")`。
 
 ## 为什么文章里的图片不用管
 

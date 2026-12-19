@@ -9,4 +9,6 @@ export interface PhotoCardProps {
 	alt?: string;
 	albumId: string;
 	href: string;
+	width?: number;
+	height?: number;
 }
