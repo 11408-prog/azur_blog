@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import sharp from "sharp";
 
 import { albumEncryptionConfig } from "../config/albumConfig";
 import { withBase } from "../config/siteConfig";
@@ -122,20 +123,26 @@ async function processAlbumFolder(
 				console.warn(
 					`相册 ${folderName} 的 cover 字段不是图片文件（支持 ${localImageExtensions.join("/")}）: ${requestedCover}`,
 				);
-			} else if (!fs.existsSync(path.join(folderPath, requestedCover))) {
-				console.warn(
-					`相册 ${folderName} 的 cover 指定文件不存在: ${requestedCover}`,
-				);
 			} else {
-				// 同名 .webp 存在时优先用 webp，与照片列表的规则一致
+				// 同名 .webp 存在时优先用 webp：既兼容批量转 webp 后原图（png/jpg）被删的情况，
+				// 也与照片列表的规则一致
 				const coverExt = path.extname(requestedCover);
 				const coverBase = path.basename(requestedCover, coverExt);
 				const webpSibling = `${coverBase}.webp`;
-				coverFile =
+				const requestedExists = fs.existsSync(
+					path.join(folderPath, requestedCover),
+				);
+				const webpSiblingExists =
 					coverExt.toLowerCase() !== ".webp" &&
-					fs.existsSync(path.join(folderPath, webpSibling))
-						? webpSibling
-						: requestedCover;
+					fs.existsSync(path.join(folderPath, webpSibling));
+
+				if (!requestedExists && !webpSiblingExists) {
+					console.warn(
+						`相册 ${folderName} 的 cover 指定文件不存在: ${requestedCover}`,
+					);
+				} else {
+					coverFile = webpSiblingExists ? webpSibling : requestedCover;
+				}
 			}
 		}
 
@@ -157,7 +164,7 @@ async function processAlbumFolder(
 
 		// 站点部署在子路径（/azur_blog）下时必须带 base，否则图片指向域名根，线上 404
 		cover = withBase(`/images/albums/${folderName}/${coverFile}`);
-		photos = scanPhotos(folderPath, folderName);
+		photos = await scanPhotos(folderPath, folderName);
 	}
 
 	// 检查是否隐藏相册
@@ -197,7 +204,44 @@ async function processAlbumFolder(
 	};
 }
 
-function scanPhotos(folderPath: string, albumId: string): Photo[] {
+// 图片尺寸缓存：scanAlbums 会被 3 个页面各调一次，避免重复读 1391 张图
+const imageSizeCache = new Map<string, { width: number; height: number }>();
+
+/** 稳定哈希（FNV-1a 32 位），用于确定性打乱顺序 */
+export function stableHash(input: string): number {
+	let hash = 0x811c9dc5;
+	for (let i = 0; i < input.length; i++) {
+		hash ^= input.charCodeAt(i);
+		hash = Math.imul(hash, 0x01000193);
+	}
+	return hash >>> 0;
+}
+
+async function getImageSize(
+	filePath: string,
+): Promise<{ width: number; height: number } | null> {
+	const cached = imageSizeCache.get(filePath);
+	if (cached) return cached;
+	try {
+		// 直接用路径在 Windows 下遇到日文全角括号会解析失败（"Input file is missing"），
+		// 改从文件描述符读，绕开路径编码问题
+		const fd = fs.openSync(filePath, "r");
+		let meta;
+		try {
+			meta = await sharp(fs.readFileSync(fd)).metadata();
+		} finally {
+			fs.closeSync(fd);
+		}
+		if (!meta.width || !meta.height) return null;
+		const size = { width: meta.width, height: meta.height };
+		imageSizeCache.set(filePath, size);
+		return size;
+	} catch {
+		return null;
+	}
+}
+
+async function scanPhotos(folderPath: string, albumId: string): Promise<Photo[]> {
 	const photos: Photo[] = [];
 	const files = fs.readdirSync(folderPath);
 
@@ -234,16 +278,27 @@ function scanPhotos(folderPath: string, albumId: string): Photo[] {
 		}
 	}
 
-	imageFiles.forEach((file, index) => {
+	// 打乱展示顺序：按「相册名 + 文件名」哈希确定性排序，避免同一 Pixiv 作品的多张图
+	// （xxx_p0/p1/p2...）按文件名聚在一起造成审美疲劳；同一套文件每次构建顺序一致
+	const shuffledFiles = imageFiles
+		.map((file) => ({ file, key: stableHash(`${albumId}|${file}`) }))
+		.sort((a, b) => a.key - b.key || a.file.localeCompare(b.file))
+		.map((entry) => entry.file);
+
+	for (let index = 0; index < shuffledFiles.length; index++) {
+		const file = shuffledFiles[index];
 		const filePath = path.join(folderPath, file);
 		const stats = fs.statSync(filePath);
 
 		const { baseName, tags } = parseFileName(file);
 
 		// 同封面：照片也要带 base，否则详情页每张图都 404
-		const src = fileWebpMap.has(file)
-			? withBase(`/images/albums/${albumId}/${fileWebpMap.get(file)}`)
-			: withBase(`/images/albums/${albumId}/${file}`);
+		const actualFile = fileWebpMap.get(file) || file;
+		const src = withBase(`/images/albums/${albumId}/${actualFile}`);
+
+		// 读取真实尺寸：有 width/height 后浏览器能提前锁定宽高比，
+		// 避免 CSS 多列瀑布流在图片陆续加载时反复重新平衡导致的跳动
+		const size = await getImageSize(path.join(folderPath, actualFile));
 
 		photos.push({
 			id: `${albumId}-photo-${index}`,
@@ -252,8 +307,10 @@ function scanPhotos(folderPath: string, albumId: string): Photo[] {
 			title: baseName,
 			tags: tags,
 			date: stats.mtime.toISOString().split("T")[0],
+			width: size?.width,
+			height: size?.height,
 		});
-	});
+	}
 
 	return photos;
 }

@@ -2,23 +2,14 @@ import type { FullscreenWallpaperConfig } from "../types/config";
 
 export const fullscreenWallpaperConfig: FullscreenWallpaperConfig = {
 	enable: true,
+	// 与首页横幅统一使用 background.jpg 单张，不轮播
 	src: {
-		desktop: [
-			"/assets/desktop-banner/1.webp",
-			"/assets/desktop-banner/2.webp",
-			"/assets/desktop-banner/3.webp",
-			"/assets/desktop-banner/4.webp",
-		],
-		mobile: [
-			"/assets/mobile-banner/1.webp",
-			"/assets/mobile-banner/2.webp",
-			"/assets/mobile-banner/3.webp",
-			"/assets/mobile-banner/4.webp",
-		],
+		desktop: ["/assets/desktop-banner/background.jpg"],
+		mobile: ["/assets/desktop-banner/background.jpg"],
 	},
 	position: "center",
 	carousel: {
-		enable: true,
+		enable: false,
 		interval: 5,
 	},
 	zIndex: -1,

@@ -1,7 +1,10 @@
 ---
 import type { PhotoCardProps } from "./types";
 
-const { src, alt = "", href } = Astro.props as PhotoCardProps;
+const { src, alt = "", href, width, height } = Astro.props as PhotoCardProps;
+// 有真实尺寸时算出宽高比，用 CSS aspect-ratio 提前占位；
+// 没有尺寸时退回到 3:4，避免图片加载前后高度突变导致瀑布流跳动
+const ratio = width && height ? `${width} / ${height}` : "3 / 4";
 ---
 
 <div class="gallery-photo-card break-inside-avoid mb-3">
@@ -13,8 +16,11 @@ const { src, alt = "", href } = Astro.props as PhotoCardProps;
 		<img
 			src={src}
 			alt={alt}
+			width={width}
+			height={height}
 			loading="lazy"
 			decoding="async"
+			style={`aspect-ratio: ${ratio};`}
 			class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
 		/>
 	</a>

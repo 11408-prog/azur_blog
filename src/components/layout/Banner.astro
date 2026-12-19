@@ -8,7 +8,7 @@
 import ViewportImage from "@components/atoms/Image/ViewportImage.astro";
 import TypewriterText from "@components/atoms/typewriter-text/TypewriterText.astro";
 import { Icon } from "astro-icon/components";
-import { siteConfig } from "../../config";
+import { siteConfig, withBase } from "../../config";
 import { BANNER_HEIGHT_EXTEND } from "../../constants/constants";
 import { getImageFormats, getImageQuality } from "../../utils/image-utils";
 
@@ -170,8 +170,16 @@ const bannerFormats = getImageFormats();
 			<script
 				is:inline
 				define:vars={{
-					desktopImages: bannerImages.desktop,
-					mobileImages: bannerImages.mobile,
+					desktopImages: Array.isArray(bannerImages.desktop)
+						? bannerImages.desktop.map(withBase)
+						: bannerImages.desktop
+							? withBase(bannerImages.desktop)
+							: [],
+					mobileImages: Array.isArray(bannerImages.mobile)
+						? bannerImages.mobile.map(withBase)
+						: bannerImages.mobile
+							? withBase(bannerImages.mobile)
+							: [],
 					position: siteConfig.banner.position,
 				}}
 			>

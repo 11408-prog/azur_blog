@@ -1,6 +1,6 @@
 ---
 import Image from "@components/atoms/Image/Image.astro";
-import { siteConfig } from "../../config";
+import { siteConfig, withBase } from "../../config";
 import type { FullscreenWallpaperConfig } from "../../types/config";
 import { getImageFormats, getImageQuality } from "../../utils/image-utils";
 
@@ -167,7 +167,7 @@ const renderGroups = [
 	)}
 </div>
 
-<script is:inline define:vars={{ desktopImages: imageSources.desktop, mobileImages: imageSources.mobile, positionClass }}>
+<script is:inline define:vars={{ desktopImages: imageSources.desktop.map(withBase), mobileImages: imageSources.mobile.map(withBase), positionClass }}>
 	(function() {
 		const container = document.getElementById('wallpaper-single-container');
 		if (!container) return;
