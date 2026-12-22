@@ -6,11 +6,28 @@ import I18nKey from "../../../i18n/i18nKey";
 import type { AlbumCardProps } from "./types";
 
 const { album } = Astro.props as AlbumCardProps;
+
+// Split namespaced tags into per-dimension data attributes for grouped filtering.
+const tagDimensions = new Map<string, string>();
+for (const tag of album.tags || []) {
+	const at = tag.indexOf(":");
+	if (at < 1) continue;
+	const dimension = tag.slice(0, at);
+	const value = tag.slice(at + 1);
+	const current = tagDimensions.get(dimension);
+	tagDimensions.set(dimension, current ? `${current},${value}` : value);
+}
 ---
 
 <a
 	href={withBase(`/albums/${album.id}/`)}
 	data-tags={album.tags?.join(",") || ""}
+	{...Object.fromEntries(
+		[...tagDimensions.entries()].map(([dimension, value]) => [
+			`data-dim-${dimension}`,
+			value,
+		]),
+	)}
 	class="album-card group relative block overflow-hidden rounded-xl transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
 >
 	<!-- Cover Image -->

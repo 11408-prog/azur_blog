@@ -105,4 +105,21 @@ export const aiToolsData: AITool[] = [
 		tags: ["Agent", "插件", "编码"],
 		color: "#4D6BFE",
 	},
+	{
+		id: "workbuddy",
+		name: "WorkBuddy",
+		description: {
+			zh_CN: "腾讯出品的全场景 AI 办公工作台，能自主规划、调用工具并交付完整成果",
+			en: "Tencent's all-scenario AI agent workbench that plans and executes tasks",
+		},
+		icon: "simple-icons:codebuddy",
+		category: "coding",
+		frequency: "daily",
+		url: "https://www.workbuddy.cn",
+		usage: {
+			zh_CN: "博客维护、写代码、写文章与各类自动化任务",
+		},
+		tags: ["Agent", "办公", "编码"],
+		color: "#2F6BFF",
+	},
 ];

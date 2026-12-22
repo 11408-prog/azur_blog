@@ -95,6 +95,32 @@ const diaryData: DiaryItem[] = [
 		date: "2026-12-20T08:45:52Z",
 		tags: ["生活", "恋爱"],
 	},
+	{
+		id: 13,
+		content: "不能总是患得患失，这对于自己和对方都不好",
+		date: "2026-12-21T11:12:00Z",
+		tags: ["生活", "恋爱"],
+	},
+	{
+		id: 14,
+		content: "过度的担忧不仅对自己不好，也是对对方的不信任",
+		date: "2026-12-21T23:51:33Z",
+		tags: ["生活", "恋爱"],
+	},
+	{
+		id: 15,
+		content: "要珍惜对自己宽容和有耐心的人",
+		date: "2026-12-22T13:39:13Z",
+		images: [
+			"/images/diary/1.jpg",
+			"/images/diary/2.jpg",
+			"/images/diary/3.jpg",
+			"/images/diary/4.jpg",
+			"/images/diary/5.jpg",
+			"/images/diary/6.jpg",
+		],
+		tags: ["生活", "恋爱"],
+	},
 ];
 
 // 获取日记列表（按时间倒序）
