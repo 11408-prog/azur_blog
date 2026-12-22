@@ -12,6 +12,7 @@
  *   node 脚本/delete-post.mjs "标题关键字"          # 列出计划，然后问 YES
  *   node 脚本/delete-post.mjs "标题" --dry-run      # 只看计划，不确认也不删
  *   node 脚本/delete-post.mjs "标题" --yes          # 跳过确认（不推荐）
+ *   node 脚本/delete-post.mjs "src/content/posts/论文" --dry-run  # 也可以直接给文件/分类目录路径
  *
  * 支持的参数：
  *   --file          直接指定文章路径（测试/精确匹配用）
@@ -36,7 +37,13 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 const HELP = `删除一篇文章，以及只被这篇文章用到的图片
 
 最省事:
-  双击 脚本\\删除文章.bat                  输入标题关键字，看清清单后输入 YES
+  双击 脚本\\删除文章.bat                  输入标题关键字或直接粘贴文章/分类路径，看清清单后输入 YES
+
+也可以输入:
+  - 标题里的任意几个字        例：扩散模型
+  - 分类名 / 相对路径         例：论文  或  论文/xxx.md
+  - 完整路径（文件或目录都行） 例：C:\\...\\src\\content\\posts\\论文
+    （给目录时会列出该目录下的文章，多篇让你选序号）
 
 命令行:
   node 脚本/delete-post.mjs "标题关键字"    列出计划，然后问 YES
@@ -186,6 +193,60 @@ function findPosts(query) {
 
 	result.sort((a, b) => b.score - a.score || a.relative.localeCompare(b.relative, "zh-CN"));
 	return result;
+}
+
+// 把输入直接当作路径/目录来解析：
+//   - 支持粘贴完整绝对路径（文件或目录），也支持相对 posts/ 或项目根的路径
+//   - 目录会列出其中的所有文章（只有一篇就直接选中，多篇再让用户选）
+function describePost(file) {
+	const relative = path.relative(POSTS_DIR, file).replace(/\\/g, "/");
+	const title = readFrontmatter(fs.readFileSync(file, "utf8")).title ?? "";
+	return { file, relative, title };
+}
+
+function resolvePathQuery(query) {
+	const cleaned = query.trim().replace(/^["']|["']$/g, "").trim();
+	if (!cleaned) return null;
+	const looksLikePath = path.isAbsolute(cleaned) || /[\\/]/.test(cleaned);
+	if (!looksLikePath) return null;
+
+	let target = null;
+	if (path.isAbsolute(cleaned)) {
+		target = path.normalize(cleaned);
+		if (!fs.existsSync(target)) {
+			return { error: `路径不存在：${cleaned}` };
+		}
+	} else {
+		for (const base of [ROOT, POSTS_DIR]) {
+			const attempt = path.resolve(base, cleaned);
+			if (fs.existsSync(attempt)) {
+				target = attempt;
+				break;
+			}
+		}
+		if (!target) {
+			return { error: `路径不存在：${cleaned}（完整路径也认，也可以直接输标题关键字）` };
+		}
+	}
+
+	if (!isInside(target, POSTS_DIR)) {
+		return { error: `这个路径不在文章目录 src/content/posts/ 里：${cleaned}` };
+	}
+
+	const stat = fs.statSync(target);
+	if (stat.isDirectory()) {
+		const posts = walk(target, new Set([".md", ".mdx"]))
+			.sort((a, b) => a.localeCompare(b, "zh-CN"))
+			.map(describePost);
+		if (posts.length === 0) {
+			return { error: `这个目录里没有 .md 文章：${cleaned}` };
+		}
+		return { posts };
+	}
+	if (!stat.isFile() || !/\.(md|mdx)$/i.test(target)) {
+		return { error: `不是 .md / .mdx 文章文件：${cleaned}` };
+	}
+	return { posts: [describePost(target)] };
 }
 
 // 从文章里抽出它引用的图片路径（front matter + 正文）
@@ -355,7 +416,11 @@ async function main() {
 		if (!query && interactive) {
 			const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 			try {
-				query = (await rl.question("文章标题或路径（输关键字，回车取消）: ")).trim();
+				query = (
+					await rl.question(
+						"文章标题关键字、文件名或路径（可直接粘贴完整路径；输关键字，回车取消）: ",
+					)
+				).trim();
 			} finally {
 				rl.close();
 			}
@@ -365,9 +430,11 @@ async function main() {
 				'没有给出文章。用法：node 脚本/delete-post.mjs "标题关键字"（或双击 脚本\\删除文章.bat）',
 			);
 		}
-		const found = findPosts(query);
+		const pathResult = resolvePathQuery(query);
+		const found = pathResult?.error ? [] : (pathResult?.posts ?? findPosts(query));
+		if (pathResult?.error) fail(pathResult.error);
 		if (found.length === 0) {
-			fail(`没有找到匹配的文章：${query}。试试标题里的几个字，或用 --file 指定完整路径。`);
+			fail(`没有找到匹配的文章：${query}。试试标题里的几个字，或粘贴文章/分类的完整路径。`);
 		}
 		if (found.length === 1) {
 			postFile = found[0].file;

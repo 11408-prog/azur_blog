@@ -13,7 +13,10 @@
  *   node 脚本/new-diary.mjs "..." --dry-run           # 只打印要插入的内容，不写文件
  *
  * 支持的参数：
- *   --images   图片，多个用逗号分隔。只写文件名会自动补 /images/diary/ 前缀
+ *   --images   图片，多个用逗号分隔。只写文件名按已有站内图片处理；
+ *              拖入的本地图片/文件夹会自动复制到 public/images/diary/
+ *              （重名时内容相同复用，不同则自动加 -2、-3……），
+ *              日记里只写 /images/diary/xxx，原素材以后移动也不影响
  *   --tags     标签，多个用逗号分隔
  *   --location 地点，例如 "杭州 · 西湖"
  *   --mood     心情，例如 "🙂"
@@ -33,7 +36,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIARY_FILE = path.join(ROOT, "src", "data", "diary.ts");
 const IMAGE_DIR = path.join(ROOT, "public", "images", "diary");
+// 站内图片相对路径（写进 diary.ts 的形式）和实际存放目录
 const IMAGE_PREFIX = "/images/diary/";
+const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"]);
 
 const HELP = `新建一条日记，自动写进 src/data/diary.ts
 
@@ -49,8 +54,10 @@ const HELP = `新建一条日记，自动写进 src/data/diary.ts
   想显示字面的 \\n 就写 \\\\n
 
 选项:
-  --images <a.webp,b.webp>   图片，只写文件名会自动补 ${IMAGE_PREFIX}
-                             也可以直接把图片文件拖进窗口
+  --images <a.webp,b.webp>   图片：只写文件名按站内图片处理；
+                             拖入的本地图片/文件夹会先复制到
+                             public/images/diary/，日记里只写 ${IMAGE_PREFIX}xxx
+                             以后原始素材移动了也不影响
   --tags <标签1,标签2>        标签
   --location <文字>          地点
   --mood <文字>              心情
@@ -196,26 +203,207 @@ function collectIds(source) {
 	return ids;
 }
 
-function normalizeImage(value) {
-	const text = value.trim().replace(/^"|"$/g, "").replace(/^'|'$/g, "");
-	if (!text) return "";
-	if (/^https?:\/\//i.test(text)) return text;
-
-	// 支持从资源管理器直接拖进来的绝对路径，只保留 public/images/diary/ 之后的部分
-	const normalized = text.replace(/\\/g, "/");
-	const marker = "/public/images/diary/";
-	const at = normalized.toLowerCase().indexOf(marker);
-	if (at !== -1) {
-		return IMAGE_PREFIX + normalized.slice(at + marker.length);
+// 解析用户给的图片输入。拖入多个文件时 Windows 会给出 `"a b.jpg" "c.jpg"`，
+// 因此除了逗号，也按成对引号拆分；单独一个没引号但带空格的路径仍当成一个整体。
+function splitImageItems(value) {
+	if (!value) return [];
+	const items = [];
+	for (const part of value.split(/[,，]/)) {
+		const trimmed = part.trim();
+		if (!trimmed) continue;
+		const quoted = [...trimmed.matchAll(/"([^"]+)"|'([^']+)'/g)].map(
+			(match) => match[1] ?? match[2],
+		);
+		const leftover = trimmed.replace(/"[^"]+"|'[^']+'|\s+/g, "");
+		if (quoted.length > 1 && leftover === "") {
+			items.push(...quoted);
+		} else {
+			items.push(trimmed.replace(/^["']|["']$/g, "").trim());
+		}
 	}
-
-	if (normalized.startsWith("/")) return normalized;
-	return IMAGE_PREFIX + normalized.replace(/^\.?\//, "");
+	return items.filter(Boolean);
 }
 
-function checkImages(images) {
+function sanitizeImageName(file) {
+	const ext = path.extname(file).toLowerCase();
+	let stem = path
+		.basename(file, path.extname(file))
+		.normalize("NFC")
+		.replace(/[\\/:*?"<>|#%&{}$!'@+`=\s]+/g, "-")
+		.replace(/-+/g, "-")
+		.replace(/^-+|-+$/g, "");
+	if (stem.length > 60) stem = stem.slice(0, 60).replace(/-+$/g, "");
+	if (!stem) stem = "image";
+	return { stem, ext };
+}
+
+function sameFileContent(a, b) {
+	try {
+		if (fs.statSync(a).size !== fs.statSync(b).size) return false;
+		return Buffer.compare(fs.readFileSync(a), fs.readFileSync(b)) === 0;
+	} catch {
+		return false;
+	}
+}
+
+function isInside(child, parent) {
+	const relative = path.relative(parent, child);
+	return (
+		relative === "" ||
+		(!relative.startsWith("..") && !path.isAbsolute(relative))
+	);
+}
+
+function isLocalInput(text) {
+	if (/^[A-Za-z]:[\\/]/.test(text) || text.startsWith("\\\\")) return true;
+	if (
+		text.startsWith("/") &&
+		!text.startsWith(IMAGE_PREFIX) &&
+		fs.existsSync(text)
+	) {
+		return true;
+	}
+	return false;
+}
+
+// 把图片输入整理成 diary.ts 里的站内路径：
+//   - 本地文件/文件夹：复制进 public/images/diary/，日记里只写 /images/diary/xxx
+//   - 已经在 public/images/diary/ 里的文件：不复制，直接写站内路径
+//   - 站内路径/外链：原样保留
+// 目标重名时：内容相同就复用，不同则自动加 -2、-3……
+// 这里只做规划，不实际复制（dry-run 和回滚都靠这个拆分）。
+function planImages(inputs) {
+	const copies = [];
+	const items = [];
+	const sourceCache = new Map();
+	const reserved = new Set();
+
+	const allocate = (from) => {
+		const { stem, ext } = sanitizeImageName(from);
+		for (let index = 1; ; index++) {
+			const name = index === 1 ? `${stem}${ext}` : `${stem}-${index}${ext}`;
+			const full = path.join(IMAGE_DIR, name);
+			if (reserved.has(full)) continue;
+			reserved.add(full);
+			if (!fs.existsSync(full)) {
+				return { name, full, reused: false };
+			}
+			if (sameFileContent(from, full)) {
+				return { name, full, reused: true };
+			}
+		}
+	};
+
+	const planFile = (from) => {
+		const abs = path.resolve(from);
+		if (sourceCache.has(abs)) {
+			items.push({ src: sourceCache.get(abs) });
+			return;
+		}
+		if (!fs.existsSync(abs)) fail(`找不到图片：${from}`);
+		const stat = fs.statSync(abs);
+		if (!stat.isFile()) fail(`不是图片文件：${from}`);
+		const ext = path.extname(abs).toLowerCase();
+		if (!IMAGE_EXTENSIONS.has(ext)) {
+			fail(`不支持的图片格式 ${ext || "(无扩展名)"}：${from}`);
+		}
+
+		// 图片本来就在站内目录：不需要复制，直接记录站内路径
+		if (isInside(abs, IMAGE_DIR)) {
+			const relative = path.relative(IMAGE_DIR, abs).replace(/\\/g, "/");
+			const src = IMAGE_PREFIX + relative;
+			sourceCache.set(abs, src);
+			items.push({ src });
+			return;
+		}
+
+		const target = allocate(abs);
+		if (!target.reused) {
+			copies.push({ from: abs, to: target.full, name: target.name });
+		} else {
+			console.log(`[复用] ${target.name} 内容相同，不重复复制`);
+		}
+		const src = IMAGE_PREFIX + target.name;
+		sourceCache.set(abs, src);
+		items.push({ src });
+	};
+
+	const planDirectory = (dir) => {
+		const files = fs
+			.readdirSync(dir, { withFileTypes: true })
+			.filter((entry) => entry.isFile() && IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase()))
+			.map((entry) => path.join(dir, entry.name))
+			.sort((a, b) => a.localeCompare(b, "zh-CN"));
+		if (files.length === 0) fail(`这个文件夹里没有支持的图片：${dir}`);
+		files.forEach(planFile);
+	};
+
+	for (const raw of inputs) {
+		const text = raw.trim().replace(/^["']|["']$/g, "").trim();
+		if (!text) continue;
+
+		if (/^https?:\/\//i.test(text) || text.startsWith("data:")) {
+			items.push({ src: text });
+			continue;
+		}
+
+		const normalized = text.replace(/\\/g, "/");
+
+		// 相对路径（带 / 或 \）且磁盘上确实存在：按本地文件/文件夹导入
+		if (
+			!path.isAbsolute(text) &&
+			/[\\/]/.test(text) &&
+			!text.startsWith(IMAGE_PREFIX) &&
+			fs.existsSync(text)
+		) {
+			if (fs.statSync(text).isDirectory()) {
+				planDirectory(text);
+			} else {
+				planFile(text);
+			}
+			continue;
+		}
+
+		if (isLocalInput(text)) {
+			if (!fs.existsSync(text)) fail(`找不到图片或文件夹：${text}`);
+			if (fs.statSync(text).isDirectory()) {
+				planDirectory(text);
+			} else {
+				planFile(text);
+			}
+			continue;
+		}
+
+		// 路径里包含 public/images/diary：即使文件不存在也按站内路径处理，
+		// 后面 checkImages 会提示缺少文件
+		const marker = "/public/images/diary/";
+		const at = normalized.toLowerCase().indexOf(marker);
+		if (at !== -1) {
+			items.push({ src: IMAGE_PREFIX + normalized.slice(at + marker.length) });
+			continue;
+		}
+
+		// 看起来是绝对路径但没找到 → 明确报错，别拼出坏路径
+		if (path.isAbsolute(text) && !text.startsWith(IMAGE_PREFIX)) {
+			fail(`找不到图片或文件夹：${text}`);
+		}
+
+		if (normalized.startsWith("/")) {
+			items.push({ src: normalized });
+			continue;
+		}
+
+		// 只有文件名：默认是已存在的站内图片（如 1.webp）
+		items.push({ src: IMAGE_PREFIX + normalized.replace(/^\.?\//, "") });
+	}
+
+	return { items, copies };
+}
+
+function checkImages(images, pending) {
 	for (const src of images) {
 		if (!src.startsWith(IMAGE_PREFIX)) continue;
+		if (pending && pending.has(src)) continue; // 这次马上会复制进去的，不用警告
 		const fileName = src.slice(IMAGE_PREFIX.length);
 		const full = path.join(IMAGE_DIR, fileName);
 		if (!fs.existsSync(full)) {
@@ -246,6 +434,21 @@ function syntaxCheck(file) {
 	return true;
 }
 
+function rollbackFiles(copiedFiles, targetFile, originalSource) {
+	try {
+		fs.writeFileSync(targetFile, originalSource, "utf8");
+	} catch {
+		// 写回失败也继续清掉刚复制的图片
+	}
+	for (const file of copiedFiles) {
+		try {
+			fs.unlinkSync(file);
+		} catch {
+			// 已经不存在就算了
+		}
+	}
+}
+
 async function main() {
 	const options = parseArgs(process.argv.slice(2));
 
@@ -264,7 +467,7 @@ async function main() {
 	const nextId = ids.length > 0 ? Math.max(...ids) + 1 : 1;
 
 	let content = (options.rest[0] || "").trim();
-	let images = splitList(options.images);
+	let imageInputs = splitImageItems(options.images);
 	let tags = splitList(options.tags);
 	let location = options.location || "";
 	let mood = options.mood || "";
@@ -316,9 +519,9 @@ async function main() {
 			}
 
 			if (content) {
-				images = splitList(
+				imageInputs = splitImageItems(
 					await prompt(
-						"图片（可把文件直接拖进窗口，多个用逗号分隔，回车跳过）: ",
+						"图片（可直接拖入文件或文件夹，会自动复制到站内；多个用逗号分隔，回车跳过）: ",
 					),
 				);
 				tags = splitList(
@@ -341,7 +544,9 @@ async function main() {
 	// 内容里的 \n 转成真换行（命令行里直接传多行文本也照样保留）
 	content = expandNewlines(content);
 
-	images = images.map(normalizeImage).filter(Boolean);
+	const planned = planImages(imageInputs);
+	const images = [...new Set(planned.items.map((item) => item.src))];
+	const copies = planned.copies;
 	tags = tags.filter(Boolean);
 
 	const entry = {
@@ -354,7 +559,10 @@ async function main() {
 		mood,
 	};
 
-	checkImages(images);
+	checkImages(
+		images,
+		new Set(copies.map((copy) => IMAGE_PREFIX + copy.name)),
+	);
 
 	const block = buildEntry(entry);
 	const updated = insertEntry(source, block);
@@ -363,20 +571,46 @@ async function main() {
 	console.log(block);
 	console.log("");
 
+	if (copies.length > 0) {
+		console.log(`\n将复制 ${copies.length} 张图片到 public/images/diary/：`);
+		for (const copy of copies) {
+			console.log(
+				`  [${options.dryRun ? "dry-run 复制" : "复制"}] ${copy.from} -> public/images/diary/${copy.name}`,
+			);
+		}
+		console.log("");
+	}
+
 	if (options.dryRun) {
-		console.log("[dry-run] 没有写文件。去掉 --dry-run 才会真正写入。\n");
+		console.log("[dry-run] 没有写文件，也没有复制图片。去掉 --dry-run 才会真正执行。\n");
 		return;
+	}
+
+	// 先复制图片，复制失败就什么都不写；日记写入后语法检查失败则回滚并清掉刚复制的
+	const copiedFiles = [];
+	try {
+		if (copies.length > 0) fs.mkdirSync(IMAGE_DIR, { recursive: true });
+		for (const copy of copies) {
+			fs.copyFileSync(copy.from, copy.to);
+			copiedFiles.push(copy.to);
+		}
+	} catch (error) {
+		rollbackFiles(copiedFiles, targetFile, source);
+		fail(`复制图片失败，已回滚：${error instanceof Error ? error.message : String(error)}`);
 	}
 
 	fs.writeFileSync(targetFile, updated, "utf8");
 
 	if (!syntaxCheck(targetFile)) {
-		fs.writeFileSync(targetFile, source, "utf8");
-		fail("写入后语法检查失败，已回滚，diary.ts 保持原样");
+		rollbackFiles(copiedFiles, targetFile, source);
+		fail("写入后语法检查失败，已回滚，diary.ts 和复制的图片都保持原样");
 	}
 
 	console.log(`[ok] 已写入第 ${nextId} 条日记：${path.relative(ROOT, targetFile)}`);
 	console.log("[ok] 语法检查通过");
+	if (copies.length > 0) {
+		console.log(`[ok] 已复制 ${copies.length} 张图片到 public/images/diary/`);
+	}
 	console.log("\n下一步：");
 	console.log("  pnpm build                      本地构建（或双击 脚本\\start-site.bat）");
 	console.log("  脚本\\deploy.bat                 发布上线\n");

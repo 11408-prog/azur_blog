@@ -4,7 +4,12 @@
 	"description": "一些碧蓝航线的图片",
 	"date": "2025-08-01",
 	"location": "",
-	"tags": ["Kawai", "Cute", "Moe","Beautiful","碧蓝航线"],
+	"tags": [
+		"ip:碧蓝航线",
+		"medium:2D",
+		"char:大凤",
+		"char:信浓"
+	],
 	"layout": "masonry",
 	"columns": 3,
 	"encrypted": false
