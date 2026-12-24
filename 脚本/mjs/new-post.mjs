@@ -10,10 +10,10 @@
  *   写完做一次 YAML 校验，失败自动回滚。
  *
  * 用法（在项目根目录执行）：
- *   node 脚本/new-post.mjs                              # 交互式，一项一项问
- *   node 脚本/new-post.mjs "标题"                        # 标题给出来，其余交互
- *   node 脚本/new-post.mjs "标题" --dir 教程 --tags 扩散模型,教程
- *   node 脚本/new-post.mjs "标题" --dry-run              # 只打印，不写文件
+ *   node 脚本/mjs/new-post.mjs                              # 交互式，一项一项问
+ *   node 脚本/mjs/new-post.mjs "标题"                        # 标题给出来，其余交互
+ *   node 脚本/mjs/new-post.mjs "标题" --dir 教程 --tags 扩散模型,教程
+ *   node 脚本/mjs/new-post.mjs "标题" --dry-run              # 只打印，不写文件
  *
  * 支持的参数：
  *   --dir       文章放在 src/content/posts/ 下的哪个目录（决定 URL），可写多级 408/数据结构
@@ -37,7 +37,7 @@ import readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 // 脚本在 <项目根>/脚本/ 下，项目根是上一级
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const POSTS_DIR = path.join(ROOT, "src", "content", "posts");
 const COVER_PREFIX = "/img/文章封面/";
 const DEFAULT_CATEGORY = "学习";
@@ -48,8 +48,8 @@ const HELP = `新建一篇文章，在 src/content/posts/ 下生成带 front mat
   双击 脚本\\写文章.bat                        一项一项问，写完窗口不会关
 
 命令行:
-  node 脚本/new-post.mjs                      交互式
-  node 脚本/new-post.mjs "标题" [选项]         标题直接给，其余走参数
+  node 脚本/mjs/new-post.mjs                      交互式
+  node 脚本/mjs/new-post.mjs "标题" [选项]         标题直接给，其余走参数
 
 选项:
   --dir <目录>           放在 posts 下的哪个目录，决定 URL，可写多级 408/数据结构
@@ -512,7 +512,7 @@ async function main() {
 
 	if (!title) {
 		fail(
-			'没有标题。用法：node 脚本/new-post.mjs "文章标题"（在终端里直接运行、不带标题时会进入交互模式）',
+			'没有标题。用法：node 脚本/mjs/new-post.mjs "文章标题"（在终端里直接运行、不带标题时会进入交互模式）',
 		);
 	}
 

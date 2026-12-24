@@ -2,8 +2,8 @@
  * 拆分过大的相册：按作品 ID 分组，整套图不拆散，均衡分配到若干新相册。
  *
  * 用法（在项目根执行）：
- *   node 脚本/split-album.mjs 碧蓝航线-4 --into 4 --dry-run
- *   node 脚本/split-album.mjs 碧蓝航线-4 --into 4 --prefix 碧蓝航线-3D
+ *   node 脚本/mjs/split-album.mjs 碧蓝航线-4 --into 4 --dry-run
+ *   node 脚本/mjs/split-album.mjs 碧蓝航线-4 --into 4 --prefix 碧蓝航线-3D
  *
  * --dry-run 只打印计划，不移动任何文件。
  */
@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ALBUMS = path.join(ROOT, "public", "images", "albums");
 const IMAGE_RE = /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i;
 const GROUP_RE = /^(\d+)_p\d+/;
@@ -101,7 +101,7 @@ function distribute(groups, bucketCount) {
 function main() {
 	const o = parseArgs(process.argv.slice(2));
 	const source = o.rest[0];
-	if (!source) fail('用法：node 脚本/split-album.mjs <相册目录名> --into <桶数> --prefix <新相册名前缀>');
+	if (!source) fail('用法：node 脚本/mjs/split-album.mjs <相册目录名> --into <桶数> --prefix <新相册名前缀>');
 
 	const into = Number(o.into);
 	if (!Number.isInteger(into) || into < 2) fail("--into 必须是大于等于 2 的整数");

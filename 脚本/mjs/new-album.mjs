@@ -10,9 +10,9 @@
  *   4. 写完做一次 JSON 解析校验，失败自动回滚，不留下坏文件。
  *
  * 用法（在项目根目录执行）：
- *   node 脚本/new-album.mjs                                  交互式，一项一项问
- *   node 脚本/new-album.mjs "我的旅行" --tags 旅行,风景 --cover D:\pic\cover.webp
- *   node 脚本/new-album.mjs "标题" --dry-run                  只打印，不写文件
+ *   node 脚本/mjs/new-album.mjs                                  交互式，一项一项问
+ *   node 脚本/mjs/new-album.mjs "我的旅行" --tags 旅行,风景 --cover D:\pic\cover.webp
+ *   node 脚本/mjs/new-album.mjs "标题" --dry-run                  只打印，不写文件
  *
  * 支持的参数：
  *   --title        相册标题（也可直接作为第一个位置参数）
@@ -46,7 +46,7 @@ import readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 // 脚本在 <项目根>/脚本/ 下，项目根是上一级
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ALBUMS_DIR = path.join(ROOT, "public", "images", "albums");
 
 const HELP = `新建一个相册，在 public/images/albums/<目录名>/ 下生成 info.json
@@ -55,8 +55,8 @@ const HELP = `新建一个相册，在 public/images/albums/<目录名>/ 下生�
   双击 脚本\\建相册.bat                       一项一项问，写完窗口不会关
 
 命令行:
-  node 脚本/new-album.mjs "标题" [选项]       标题直接给，其余走参数
-  node 脚本/new-album.mjs                    交互式
+  node 脚本/mjs/new-album.mjs "标题" [选项]       标题直接给，其余走参数
+  node 脚本/mjs/new-album.mjs                    交互式
 
 选项:
   --title <标题>       相册标题（也可直接作为第一个位置参数）
@@ -585,7 +585,7 @@ async function main() {
 
 	if (!title) {
 		fail(
-			'没有标题。用法：node 脚本/new-album.mjs "相册标题"（在终端里直接运行、不带标题时会进入交互模式）',
+			'没有标题。用法：node 脚本/mjs/new-album.mjs "相册标题"（在终端里直接运行、不带标题时会进入交互模式）',
 		);
 	}
 	if (title.includes("\n")) {

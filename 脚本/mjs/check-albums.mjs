@@ -8,10 +8,10 @@
  *      会把图片缩成 32x32 灰度图做归一化对比，能识别“压缩/改格式/改名”后的同一张图。
  *
  * 用法（在项目根目录执行）：
- *   node 脚本/check-albums.mjs <素材文件夹或文件...>
- *   node 脚本/check-albums.mjs ../../ArcticFox_AzurLane_Tag
- *   node 脚本/check-albums.mjs <文件夹> --json
- *   node 脚本/check-albums.mjs <文件夹> --threshold 0.25
+ *   node 脚本/mjs/check-albums.mjs <素材文件夹或文件...>
+ *   node 脚本/mjs/check-albums.mjs ../../ArcticFox_AzurLane_Tag
+ *   node 脚本/mjs/check-albums.mjs <文件夹> --json
+ *   node 脚本/mjs/check-albums.mjs <文件夹> --threshold 0.25
  *
  * 注意：
  *   - 只扫描 public/images/albums 下的正式相册（跳过 Example 和 cover.*）；
@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(SCRIPT_DIR, "..");
+const ROOT = path.resolve(SCRIPT_DIR, "..", "..");
 const ALBUMS_DIR = path.join(ROOT, "public", "images", "albums");
 const CACHE_FILE = path.join(
 	path.resolve(ROOT, ".."),
@@ -157,7 +157,7 @@ function saveCache(cache) {
 async function main() {
 	const options = parseArgs(process.argv.slice(2));
 	if (options.help || options.inputs.length === 0) {
-		console.log(`用法：node 脚本/check-albums.mjs <素材文件夹或文件...> [--json] [--threshold 0.25]
+		console.log(`用法：node 脚本/mjs/check-albums.mjs <素材文件夹或文件...> [--json] [--threshold 0.25]
 
 检查素材图片里哪些已经进过相册，哪些还没进。
 匹配方式：优先按作品 ID（文件名里的 123456_p0），没 ID 的按图像相似度。

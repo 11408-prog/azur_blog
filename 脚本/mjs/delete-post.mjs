@@ -9,10 +9,10 @@
  *   5. --dry-run 全程只读，连目录都不会动。
  *
  * 用法（在项目根目录执行）：
- *   node 脚本/delete-post.mjs "标题关键字"          # 列出计划，然后问 YES
- *   node 脚本/delete-post.mjs "标题" --dry-run      # 只看计划，不确认也不删
- *   node 脚本/delete-post.mjs "标题" --yes          # 跳过确认（不推荐）
- *   node 脚本/delete-post.mjs "src/content/posts/论文" --dry-run  # 也可以直接给文件/分类目录路径
+ *   node 脚本/mjs/delete-post.mjs "标题关键字"          # 列出计划，然后问 YES
+ *   node 脚本/mjs/delete-post.mjs "标题" --dry-run      # 只看计划，不确认也不删
+ *   node 脚本/mjs/delete-post.mjs "标题" --yes          # 跳过确认（不推荐）
+ *   node 脚本/mjs/delete-post.mjs "src/content/posts/论文" --dry-run  # 也可以直接给文件/分类目录路径
  *
  * 支持的参数：
  *   --file          直接指定文章路径（测试/精确匹配用）
@@ -30,7 +30,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // 脚本在 <项目根>/脚本/ 下，项目根是上一级
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const POSTS_DIR = path.join(ROOT, "src", "content", "posts");
 const PUBLIC_DIR = path.join(ROOT, "public");
 
@@ -46,8 +46,8 @@ const HELP = `删除一篇文章，以及只被这篇文章用到的图片
     （给目录时会列出该目录下的文章，多篇让你选序号）
 
 命令行:
-  node 脚本/delete-post.mjs "标题关键字"    列出计划，然后问 YES
-  node 脚本/delete-post.mjs "标题" --dry-run  只打印，什么都不删
+  node 脚本/mjs/delete-post.mjs "标题关键字"    列出计划，然后问 YES
+  node 脚本/mjs/delete-post.mjs "标题" --dry-run  只打印，什么都不删
 
 选项:
   --file <路径>     直接指定文章路径，不做搜索
@@ -427,7 +427,7 @@ async function main() {
 		}
 		if (!query) {
 			fail(
-				'没有给出文章。用法：node 脚本/delete-post.mjs "标题关键字"（或双击 脚本\\删除文章.bat）',
+				'没有给出文章。用法：node 脚本/mjs/delete-post.mjs "标题关键字"（或双击 脚本\\删除文章.bat）',
 			);
 		}
 		const pathResult = resolvePathQuery(query);
