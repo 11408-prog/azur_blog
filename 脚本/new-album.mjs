@@ -27,6 +27,9 @@
  *   --hint         单独覆盖本相册密码提示，仅在有 --password 时写入
  *   --cover        封面图：webp / jpg 的本地路径，可把文件直接拖进窗口；
  *                  会真复制到相册目录并命名 cover.webp / cover.jpg
+ *   --photos       要放进相册的照片：本地图片文件或整个文件夹（可拖多个），
+ *                  自动复制到相册目录；重名时内容相同复用，不同自动加 -2、-3……
+ *                  不指定 --cover 时自动取第一张 webp/jpg 当封面
  *   --file         直接指定 info.json 的完整路径（测试用）
  *   --force        目录已存在时允许覆盖 info.json 和封面
  *   --interactive, -i  强制交互式（双击 .bat 时自动带上）
@@ -67,15 +70,18 @@ const HELP = `新建一个相册，在 public/images/albums/<目录名>/ 下生�
   --password <密码>    单独覆盖本相册密码（明文写进公开仓库；给了它就不再用统一密码）
   --hint <提示>        单独覆盖密码提示，需配合 --password
   --cover <图片路径>   封面图，webp/jpg 本地文件；会真复制到相册目录
-                       可从资源管理器把图片拖进窗口
+                       可从资源管理器把图片拖进窗口；不填时自动用第一张
+                       webp/jpg 照片当封面
+  --photos <路径,...>  照片：本地图片文件或整个文件夹（可拖多个，逗号分隔）；
+                       会复制进相册目录，重名内容相同复用、不同自动加 -2/-3
   --file <路径>        直接指定 info.json 完整路径（测试用）
   --force              目录/文件已存在时覆盖
   --interactive, -i    强制交互式（双击 .bat 时自动带上）
-  --dry-run            只打印，不写文件、不复制封面
+  --dry-run            只打印，不写文件、不复制封面和照片
   --help               显示本帮助
 
 写完记得:
-  把照片放进相册目录（支持 jpg/png/webp/gif/svg/avif）
+  如果没在 --photos 里给照片，把照片放进相册目录（jpg/png/webp/gif/svg/avif 都行）
   pnpm dev             本地预览（或双击 脚本\\start-site.bat）
   脚本\\deploy.bat      发布上线
 `;
@@ -181,6 +187,192 @@ function listExistingDirs() {
 		.map((entry) => entry.name);
 }
 
+// 相册扫描器支持的图片格式（见 src/utils/album-scanner.ts）
+const ALBUM_IMAGE_EXTENSIONS = new Set([
+	".jpg",
+	".jpeg",
+	".png",
+	".gif",
+	".webp",
+	".svg",
+	".avif",
+	".bmp",
+	".tiff",
+	".tif",
+]);
+
+// 拖入多个文件时 Windows 给出 `"a b.jpg" "c.jpg"`；除逗号外也按成对引号拆
+function splitImageItems(value) {
+	if (!value) return [];
+	const items = [];
+	for (const part of String(value).split(/[,，]/)) {
+		const trimmed = part.trim();
+		if (!trimmed) continue;
+		const quoted = [...trimmed.matchAll(/"([^"]+)"|'([^']+)'/g)].map(
+			(match) => match[1] ?? match[2],
+		);
+		const leftover = trimmed.replace(/"[^"]+"|'[^']+'|\s+/g, "");
+		if (quoted.length > 1 && leftover === "") {
+			items.push(...quoted);
+		} else {
+			items.push(trimmed.replace(/^["']|["']$/g, "").trim());
+		}
+	}
+	return items.filter(Boolean);
+}
+
+function sanitizePhotoName(file) {
+	const ext = path.extname(file).toLowerCase();
+	let stem = path
+		.basename(file, path.extname(file))
+		.normalize("NFC")
+		.replace(/[\\/:*?"<>|#%&{}$!'@+`=\s]+/g, "-")
+		.replace(/-+/g, "-")
+		.replace(/^-+|-+$/g, "");
+	if (stem.length > 80) stem = stem.slice(0, 80).replace(/-+$/g, "");
+	if (!stem) stem = "image";
+	return { stem, ext };
+}
+
+function sameFileContent(a, b) {
+	try {
+		if (fs.statSync(a).size !== fs.statSync(b).size) return false;
+		return Buffer.compare(fs.readFileSync(a), fs.readFileSync(b)) === 0;
+	} catch {
+		return false;
+	}
+}
+
+function isInside(child, parent) {
+	const relative = path.relative(parent, child);
+	return (
+		relative === "" ||
+		(!relative.startsWith("..") && !path.isAbsolute(relative))
+	);
+}
+
+// 规划要导入相册的照片。只做文件检查和重名分配，不实际复制（dry-run 和回滚都依赖它）。
+//   - 本地文件/文件夹（含子目录）→ 分配相册目录内的文件名，记入 copies
+//   - 已经在相册目录内的文件 → 不复制，直接算作已有照片
+//   - 重名：内容相同复用；不同自动加 -2、-3……
+function planAlbumPhotos(inputs, albumDir) {
+	const copies = [];
+	const items = [];
+	const cache = new Map();
+	const reserved = new Set();
+
+	const allocate = (from) => {
+		const { stem, ext } = sanitizePhotoName(from);
+		for (let index = 1; ; index++) {
+			const name = index === 1 ? `${stem}${ext}` : `${stem}-${index}${ext}`;
+			const full = path.join(albumDir, name);
+			if (reserved.has(full)) continue;
+			reserved.add(full);
+			if (!fs.existsSync(full)) {
+				return { name, full, reused: false };
+			}
+			if (sameFileContent(from, full)) {
+				return { name, full, reused: true };
+			}
+		}
+	};
+
+	const planFile = (from) => {
+		const abs = path.resolve(from);
+		if (cache.has(abs)) {
+			items.push(cache.get(abs));
+			return;
+		}
+
+		const baseName = path.basename(abs);
+		if (baseName.toLowerCase() === "cover.jpg" || baseName.toLowerCase() === "cover.webp") {
+			console.log(`[跳过] ${abs} 是封面保留文件名，不作为照片导入；封面请用 --cover 指定`);
+			return;
+		}
+		const ext = path.extname(abs).toLowerCase();
+		if (!ALBUM_IMAGE_EXTENSIONS.has(ext)) {
+			fail(`不支持的图片格式 ${ext || "(无扩展名)"}：${from}`);
+		}
+
+		let entry;
+		if (isInside(abs, albumDir)) {
+			// 已经在相册目录里，不重复复制
+			entry = { file: abs, name: path.basename(abs), existing: true };
+		} else {
+			const target = allocate(abs);
+			if (!target.reused) {
+				copies.push({ from: abs, to: target.full, name: target.name });
+			} else {
+				console.log(`[复用] ${target.name} 内容相同，不重复复制`);
+			}
+			entry = {
+				file: abs,
+				name: target.name,
+				existing: fs.existsSync(target.full),
+			};
+		}
+		cache.set(abs, entry);
+		items.push(entry);
+	};
+
+	const planDirectory = (dir) => {
+		let count = 0;
+		const visit = (current) => {
+			const entries = fs
+				.readdirSync(current, { withFileTypes: true })
+				.filter((entry) => !entry.name.startsWith("."))
+				.sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+			for (const entry of entries) {
+				const full = path.join(current, entry.name);
+				if (entry.isDirectory()) {
+					visit(full);
+					continue;
+				}
+				if (!ALBUM_IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+					continue;
+				}
+				planFile(full);
+				count++;
+			}
+		};
+		visit(dir);
+		if (count === 0) fail(`这个文件夹里没有支持的图片：${dir}`);
+	};
+
+	for (const raw of inputs) {
+		const text = raw.trim().replace(/^["']|["']$/g, "").trim();
+		if (!text) continue;
+
+		if (/^(https?:)?\/\//i.test(text) || text.startsWith("data:")) {
+			fail(`不支持外链图片：${text}（本地相册模式只接受本地图片文件）`);
+		}
+
+		let candidate = null;
+		if (fs.existsSync(text)) {
+			candidate = path.resolve(text);
+		} else if (!path.isAbsolute(text) && fs.existsSync(path.resolve(ROOT, text))) {
+			candidate = path.resolve(ROOT, text);
+		} else if (!/[\\/]/.test(text) && fs.existsSync(path.join(albumDir, text))) {
+			// 只写文件名：当它是相册目录里已有的照片
+			candidate = path.join(albumDir, text);
+		}
+
+		if (!candidate) {
+			fail(`找不到照片文件或文件夹：${text}`);
+		}
+		if (candidate === albumDir) {
+			fail("不能把相册目录本身当照片导入，请指定图片文件或素材文件夹");
+		}
+		if (fs.statSync(candidate).isDirectory()) {
+			planDirectory(candidate);
+		} else {
+			planFile(candidate);
+		}
+	}
+
+	return { items, copies };
+}
+
 // 封面只认 cover.webp / cover.jpg（扫描器硬编码这两个名字）。
 // png/avif 等格式先转换，不能只改扩展名。
 function normalizeCover(value) {
@@ -277,6 +469,7 @@ async function main() {
 	let password = (options.password || "").trim();
 	let hint = (options.hint || "").trim();
 	let coverInput = (options.cover || "").trim();
+	let photoInputs = splitImageItems(options.photos || "");
 
 	// 双击 .bat 时 TTY 判断不一定可靠，所以 .bat 会显式带上 --interactive。
 	// 已经用参数给全了就走非交互，避免脚本在终端里卡住。
@@ -373,9 +566,17 @@ async function main() {
 				).trim();
 				encrypted = /^y(es)?$/i.test(encryptedAnswer);
 
-				coverInput = (
-					await prompt("封面图（webp/jpg，可拖入文件；回车跳过）: ")
-				).trim();
+				photoInputs = splitImageItems(
+					await prompt(
+						"照片（可直接拖入图片或文件夹，会自动复制进相册；多个用逗号分隔，回车跳过）: ",
+					),
+				);
+
+				const coverHint =
+					photoInputs.length > 0
+						? "封面图（webp/jpg，可拖入文件；回车 = 用第一张 webp/jpg 照片当封面）: "
+						: "封面图（webp/jpg，可拖入文件；回车跳过）: ";
+				coverInput = (await prompt(coverHint)).trim();
 			}
 		} finally {
 			rl.close();
@@ -408,8 +609,6 @@ async function main() {
 		hint = "";
 	}
 
-	const coverPlan = normalizeCover(coverInput);
-
 	// --file 是测试用的逃逸口：父目录就是相册目录
 	const albumDir = options.file
 		? path.dirname(path.resolve(options.file))
@@ -426,6 +625,28 @@ async function main() {
 		);
 	}
 
+	// 照片会在规划阶段读文件、算重名，但真正复制要等校验通过前后统一执行
+	const photoPlan =
+		photoInputs.length > 0
+			? planAlbumPhotos(photoInputs, albumDir)
+			: { items: [], copies: [] };
+	const photoItems = [
+		...new Map(photoPlan.items.map((item) => [item.name, item])).values(),
+	];
+	const photoCopies = photoPlan.copies;
+
+	// 没指定封面时，自动从将要导入的照片里挑第一张 webp/jpg 当封面
+	let coverSourceInput = coverInput;
+	let coverAuto = false;
+	if (!coverSourceInput && photoItems.length > 0) {
+		const candidate = photoItems.find((item) => /\.(webp|jpe?g)$/i.test(item.file));
+		if (candidate) {
+			coverSourceInput = candidate.file;
+			coverAuto = true;
+		}
+	}
+	const coverPlan = normalizeCover(coverSourceInput);
+
 	const album = { title, hidden, description, date, location, tags, encrypted, password, hint };
 	const content = buildInfo(album);
 	const coverTarget = coverPlan
@@ -438,6 +659,7 @@ async function main() {
 	if (coverPlan) {
 		console.log(
 			`封面：${coverPlan.source}\n    → ${path.relative(ROOT, coverTarget)}` +
+				(coverAuto ? "（未指定 --cover，自动取第一张 webp/jpg 照片）" : "") +
 				(coverExisted ? "（已存在，--force 会覆盖）" : "") +
 				"\n",
 		);
@@ -449,8 +671,24 @@ async function main() {
 		);
 	}
 
+	if (photoCopies.length > 0) {
+		console.log(
+			`将复制 ${photoCopies.length} 张照片到 ${path.relative(ROOT, albumDir)}：`,
+		);
+		for (const copy of photoCopies) {
+			console.log(
+				`  [${options.dryRun ? "dry-run 复制" : "复制"}] ${copy.from} -> ${path.relative(ROOT, copy.to)}`,
+			);
+		}
+		console.log("");
+	} else if (photoItems.length > 0) {
+		console.log(
+			`照片：${photoItems.length} 张已在相册目录或内容相同，无需复制。\n`,
+		);
+	}
+
 	if (options.dryRun) {
-		console.log("[dry-run] 没有建目录、没有写文件、也没有复制封面。\n");
+		console.log("[dry-run] 没有建目录、没有写文件、也没有复制封面/照片。\n");
 		return;
 	}
 
@@ -458,6 +696,7 @@ async function main() {
 	const dirCreated = !fs.existsSync(albumDir);
 	const infoBackup = existed ? fs.readFileSync(targetFile, "utf8") : null;
 	let coverBackup = null;
+	const copiedPhotos = [];
 
 	try {
 		fs.mkdirSync(albumDir, { recursive: true });
@@ -469,6 +708,11 @@ async function main() {
 			fs.copyFileSync(coverPlan.source, coverTarget);
 		}
 
+		for (const copy of photoCopies) {
+			fs.copyFileSync(copy.from, copy.to);
+			copiedPhotos.push(copy.to);
+		}
+
 		fs.writeFileSync(targetFile, content, "utf8");
 
 		const problem = verifyFile(targetFile, album);
@@ -476,8 +720,15 @@ async function main() {
 			throw new Error(problem);
 		}
 	} catch (error) {
-		// 只回滚本次真正动过的东西：目录是脚本建的就删掉；
+		// 只回滚本次真正动过的东西：刚复制的照片删掉；目录是脚本建的就删掉；
 		// 目录本来就在（用户可能已经放了照片），只恢复 info.json 和封面。
+		for (const file of copiedPhotos) {
+			try {
+				if (fs.existsSync(file)) fs.unlinkSync(file);
+			} catch {
+				// 单个文件清理失败不挡住其余回滚
+			}
+		}
 		if (infoBackup !== null) {
 			fs.writeFileSync(targetFile, infoBackup, "utf8");
 		} else if (fs.existsSync(targetFile)) {
@@ -501,6 +752,9 @@ async function main() {
 
 	console.log(`[ok] 已创建：${path.relative(ROOT, targetFile)}`);
 	console.log("[ok] JSON 校验通过");
+	if (photoCopies.length > 0) {
+		console.log(`[ok] 已复制 ${photoCopies.length} 张照片到 ${path.relative(ROOT, albumDir)}`);
+	}
 	if (password) {
 		console.log(
 			"[注意] 密码会明文写进公开的仓库和线上 info.json，且图片文件可被直接下载；\n" +
@@ -513,7 +767,11 @@ async function main() {
 		);
 	}
 	console.log("\n下一步：");
-	console.log(`  把照片放进 ${path.relative(ROOT, albumDir)}`);
+	console.log(
+		photoItems.length > 0
+			? `  照片已在 ${path.relative(ROOT, albumDir)}（共 ${photoItems.length} 张）`
+			: `  把照片放进 ${path.relative(ROOT, albumDir)}`,
+	);
 	console.log("  pnpm dev                        本地预览（或双击 脚本\\start-site.bat）");
 	console.log("  脚本\\deploy.bat                 发布上线\n");
 }
