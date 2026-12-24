@@ -9,6 +9,5 @@
 		"企业",
 		"约克城"
 	],
-	"password": "107912103",
-	"passwordHint": "烟峦和白灰一起找企业玩"
+	"encrypted": true
 }

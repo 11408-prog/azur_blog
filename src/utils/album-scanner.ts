@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import { albumEncryptionConfig } from "../config/albumConfig";
 import { withBase } from "../config/siteConfig";
 import type { AlbumGroup, Photo } from "../types/album";
 
@@ -56,6 +57,8 @@ async function processAlbumFolder(
 		date?: string;
 		location?: string;
 		tags?: string[];
+		/** 为 true 时使用 albumConfig.ts 的全局统一密码/提示词 */
+		encrypted?: boolean;
 		password?: string;
 		passwordHint?: string;
 	}
@@ -85,21 +88,75 @@ async function processAlbumFolder(
 			folderName,
 		);
 	} else {
-		// 本地模式：检查本地文件
-		let coverPath = path.join(folderPath, "cover.webp");
-		const hasWebpCover = fs.existsSync(coverPath);
-		if (!hasWebpCover) {
-			coverPath = path.join(folderPath, "cover.jpg");
-			if (!fs.existsSync(coverPath)) {
-				console.warn(`相册 ${folderName} 缺少 cover 文件`);
-				return null;
+		// 本地模式：优先用 info.json 的 cover 字段（相册目录内的图片文件名），
+		// 其次回退到固定的 cover.webp / cover.jpg 文件
+		const localImageExtensions = [
+			".jpg",
+			".jpeg",
+			".png",
+			".gif",
+			".webp",
+			".svg",
+			".avif",
+			".bmp",
+			".tiff",
+			".tif",
+		];
+		const requestedCover = (info.cover || "").trim();
+		let coverFile: string | null = null;
+
+		if (requestedCover) {
+			if (
+				path.basename(requestedCover) !== requestedCover ||
+				requestedCover.includes("/") ||
+				requestedCover.includes("\\")
+			) {
+				console.warn(
+					`相册 ${folderName} 的 cover 字段只能写相册目录内的图片文件名（不能带路径）: ${requestedCover}`,
+				);
+			} else if (
+				!localImageExtensions.includes(
+					path.extname(requestedCover).toLowerCase(),
+				)
+			) {
+				console.warn(
+					`相册 ${folderName} 的 cover 字段不是图片文件（支持 ${localImageExtensions.join("/")}）: ${requestedCover}`,
+				);
+			} else if (!fs.existsSync(path.join(folderPath, requestedCover))) {
+				console.warn(
+					`相册 ${folderName} 的 cover 指定文件不存在: ${requestedCover}`,
+				);
+			} else {
+				// 同名 .webp 存在时优先用 webp，与照片列表的规则一致
+				const coverExt = path.extname(requestedCover);
+				const coverBase = path.basename(requestedCover, coverExt);
+				const webpSibling = `${coverBase}.webp`;
+				coverFile =
+					coverExt.toLowerCase() !== ".webp" &&
+					fs.existsSync(path.join(folderPath, webpSibling))
+						? webpSibling
+						: requestedCover;
 			}
 		}
 
+		if (!coverFile) {
+			// 没写 cover、或 cover 写错文件时，仍回退到默认封面文件
+			if (fs.existsSync(path.join(folderPath, "cover.webp"))) {
+				coverFile = "cover.webp";
+			} else if (fs.existsSync(path.join(folderPath, "cover.jpg"))) {
+				coverFile = "cover.jpg";
+			}
+		}
+
+		if (!coverFile) {
+			console.warn(
+				`相册 ${folderName} 缺少封面：在 info.json 里加 "cover": "相册目录内的图片文件名"，或放 cover.webp / cover.jpg`,
+			);
+			return null;
+		}
+
 		// 站点部署在子路径（/azur_blog）下时必须带 base，否则图片指向域名根，线上 404
-		cover = hasWebpCover
-			? withBase(`/images/albums/${folderName}/cover.webp`)
-			: withBase(`/images/albums/${folderName}/cover.jpg`);
+		cover = withBase(`/images/albums/${folderName}/${coverFile}`);
 		photos = scanPhotos(folderPath, folderName);
 	}
 
@@ -107,6 +164,22 @@ async function processAlbumFolder(
 	if (info.hidden === true) {
 		console.log(`相册 ${folderName} 已设置为隐藏，跳过显示`);
 		return null;
+	}
+
+	// 加密解析：
+	// - info.json 写 "encrypted": true → 使用 albumConfig.ts 的统一密码/提示词
+	// - info.json 显式写 password → 优先使用单相册的密码/提示词（兼容旧写法）
+	const encrypted = info.encrypted === true || Boolean(info.password);
+	const password = encrypted
+		? info.password || albumEncryptionConfig.password || undefined
+		: undefined;
+	const passwordHint = password
+		? info.passwordHint || albumEncryptionConfig.passwordHint || undefined
+		: undefined;
+	if (encrypted && !password) {
+		console.warn(
+			`相册 ${folderName} 启用了加密，但既是空密码、全局密码也为空（检查 src/config/albumConfig.ts），本次不加密`,
+		);
 	}
 
 	// 构建相册对象
@@ -119,8 +192,8 @@ async function processAlbumFolder(
 		location: info.location || "",
 		tags: info.tags || [],
 		photos,
-		password: info.password || undefined,
-		passwordHint: info.passwordHint || undefined,
+		password,
+		passwordHint,
 	};
 }
 
