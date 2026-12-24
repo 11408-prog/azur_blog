@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSD Pet</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+  }
+  #psd-pet-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #psd-pet-error {
+    position: fixed;
+    left: 6px;
+    bottom: 6px;
+    max-width: calc(100% - 12px);
+    font: 11px/1.4 ui-monospace, monospace;
+    color: #b91c1c;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 4px;
+    padding: 2px 5px;
+    display: none;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<!--
+  PSD 看板娘宿主页（iframe）
+  由 src/components/features/pio/Pio.astro 以 ?psd=<url> 加载。
+  运行时来源：Petra (MIT) 抽取自 Anime2.5DRig (MIT)，见同目录 psd/NOTICE.txt。
+-->
+<canvas id="psd-pet-canvas"></canvas>
+<div id="psd-pet-error"></div>
+
+<script src="psd/ag-psd.min.js"></script>
+<script src="psd/shapes.js"></script>
+<script src="psd/rigger.js"></script>
+<script src="psd/genericparts.js"></script>
+<script src="psd/psd-runtime.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("psd-pet-canvas");
+  var errorBox = document.getElementById("psd-pet-error");
+  var idleTimeout = 2600;
+
+  function showError(message) {
+    errorBox.textContent = "PSD 看板娘加载失败：" + message;
+    errorBox.style.display = "block";
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "l2d-error", message: String(message) }, "*");
+    }
+  }
+
+  function notifyLoaded() {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return; // 隐藏（display:none）时不回报 0/默认高度，避免宿主页把尺寸改错
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        { type: "l2d-loaded", contentHeight: Math.round(rect.height) || 280 },
+        "*",
+      );
+    }
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var psdUrl = params.get("psd");
+  if (!psdUrl) {
+    showError("缺少 psd 参数");
+    return;
+  }
+  if (!window.PsdPetRuntime || !window.agPsd || !window.Rigger || !window.GenericParts || !window.RigShapes) {
+    showError("运行时脚本未完整加载");
+    return;
+  }
+
+  var look = { x: 0, y: 0 };
+  var lastLookAt = 0;
+  window.addEventListener("message", function (event) {
+    if (event.source !== window.parent) return;
+    var data = event.data;
+    if (!data || data.type !== "psd-look") return;
+    var x = Number(data.x);
+    var y = Number(data.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    look.x = Math.max(-1, Math.min(1, x));
+    look.y = Math.max(-1, Math.min(1, y));
+    lastLookAt = performance.now();
+  });
+
+  var TARGET_INTERVAL = 1000 / 30; // 30fps 足够待机/眨眼，渲染量减半
+  var renderRuntime = null;
+  var debugMode = params.has("debug");
+
+  // 按显示尺寸渲染（2x 超采样，上限 768），而不是固定 768x768 全屏过绘
+  function applyRenderSize() {
+    if (!renderRuntime) return;
+    var rect = canvas.getBoundingClientRect();
+    var cssSize = Math.max(1, Math.min(rect.width, rect.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var target = Math.round(cssSize * dpr * 2);
+    target = Math.max(240, Math.min(768, target));
+    if (canvas.width !== target || canvas.height !== target) {
+      canvas.width = target;
+      canvas.height = target;
+    }
+  }
+
+  fetch(psdUrl)
+    .then(function (res) {
+      if (!res.ok) throw new Error("读取 PSD 失败 HTTP " + res.status);
+      return res.arrayBuffer();
+    })
+    .then(function (buffer) {
+      var runtime = new window.PsdPetRuntime.PsdRuntime(canvas);
+      return runtime.load(new Uint8Array(buffer)).then(function () {
+        return runtime;
+      });
+    })
+    .then(function (runtime) {
+      renderRuntime = runtime;
+      if (debugMode) window.__psdPet = { runtime: runtime, canvas: canvas, frames: 0, rafCalls: 0, gaps: [], rafGaps: [] };
+      var warnings = runtime.warnings;
+      if (warnings && warnings.length) {
+        // 仅提示，不影响显示：例如自动分配闭眼层/闭口层
+        console.info("[psd-pet] " + warnings.join(" | "));
+      }
+      applyRenderSize();
+      notifyLoaded();
+      var last = performance.now();
+      var acc = 0;
+      var sizeTick = 0;
+      function frame(now) {
+        window.requestAnimationFrame(frame);
+        var elapsed = now - last;
+        last = now;
+        if (debugMode) {
+          var dbg = window.__psdPet;
+          dbg.rafCalls++;
+          if (dbg.rafCalls > 1) {
+            dbg.rafGaps.push(+elapsed.toFixed(1));
+            if (dbg.rafGaps.length > 30) dbg.rafGaps.shift();
+          }
+        }
+        if (!canvas.clientWidth) {
+          acc = 0;
+          return;
+        }
+        if (elapsed > 250) elapsed = 0; // 标签页/iframe 切回前台时不补帧
+        acc += elapsed;
+        // 留 4ms 抖动余量：60Hz 屏幕下两个 rAF 间隔 ~33.3ms，严格比较会偶尔要等 3 帧掉到 20fps
+        if (acc < TARGET_INTERVAL - 4) return;
+        var dt = Math.min(0.05, acc / 1000);
+        acc = 0;
+        // 每 ~1.5 秒兜底重算一次渲染分辨率（浏览器缩放/换屏导致 DPR 变化时 resize 事件不一定触发）
+        if ((sizeTick++ % 45) === 0) applyRenderSize();
+        // 每帧都要传入基准值：runtime 内部的待机/随机小动作是在 overrides 之上做“每帧叠加”，
+        // 不传基准值会一直累加到 ±1 并卡在极限角度（之前看起来越站越歪就是这个原因）
+        var looking = now - lastLookAt < idleTimeout;
+        runtime.update(dt, {
+          angleX: looking ? look.x * 0.32 : 0,
+          angleY: looking ? -look.y * 0.22 : 0,
+          angleZ: 0,
+          body: 0,
+          eyeX: looking ? look.x * 0.75 : 0,
+          eyeY: looking ? look.y * 0.55 : 0,
+        });
+        if (debugMode) {
+          var dbgUpdate = window.__psdPet;
+          dbgUpdate.frames++;
+          dbgUpdate.gaps.push(+(dt * 1000).toFixed(1));
+          if (dbgUpdate.gaps.length > 30) dbgUpdate.gaps.shift();
+        }
+      }
+      window.requestAnimationFrame(frame);
+      window.addEventListener("resize", function () {
+        applyRenderSize();
+        notifyLoaded();
+      });
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () {
+          applyRenderSize();
+          notifyLoaded();
+        }).observe(canvas);
+      }
+    })
+    .catch(function (error) {
+      showError(error && error.message ? error.message : String(error));
+    });
+})();
+</script>
+</body>
+</html>

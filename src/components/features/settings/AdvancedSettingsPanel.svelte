@@ -7,14 +7,18 @@ import {
 	getDefaultSakuraEnabled,
 	getDefaultUltrawidePostLayout,
 	getStoredKaomojiEnabled,
+	getStoredPioDraggable,
+	getStoredPioEnabled,
 	getStoredSakuraEnabled,
 	getStoredUltrawidePostLayout,
 	setKaomojiEnabled,
+	setPioDraggable,
+	setPioEnabled,
 	setSakuraEnabled,
 	setUltrawidePostLayout,
 } from "@utils/setting-utils";
 import { onMount } from "svelte";
-import { kaomojiConfig, sakuraConfig, siteConfig } from "@/config";
+import { kaomojiConfig, pioConfig, sakuraConfig, siteConfig } from "@/config";
 
 let { className = "" }: { className?: string } = $props();
 
@@ -29,11 +33,13 @@ const allowLayoutSwitch =
 	siteConfig.postListLayout.allowSwitch;
 const isUltrawidePostLayoutSwitchable =
 	siteConfig.ultrawidePostLayout?.allowSwitch ?? true;
+const isPioSwitchable = pioConfig.enable ?? false;
 const defaultLayout = siteConfig.postListLayout.defaultMode as LayoutMode;
 
 const hasAnyContent = $derived(
 	isSakuraSwitchable ||
 		isKaomojiSwitchable ||
+		isPioSwitchable ||
 		allowLayoutSwitch ||
 		isUltrawidePostLayoutSwitchable,
 );
@@ -41,6 +47,8 @@ const hasAnyContent = $derived(
 let sakuraEnabled = $state(getDefaultSakuraEnabled());
 let kaomojiEnabled = $state(getDefaultKaomojiEnabled());
 let ultrawidePostLayout = $state(getDefaultUltrawidePostLayout());
+let pioEnabled = $state(getStoredPioEnabled());
+let pioDraggable = $state(getStoredPioDraggable());
 let currentLayout = $state(defaultLayout);
 
 function toggleSakuraEnabled() {
@@ -56,6 +64,19 @@ function toggleKaomojiEnabled() {
 function toggleUltrawidePostLayout() {
 	ultrawidePostLayout = !ultrawidePostLayout;
 	setUltrawidePostLayout(ultrawidePostLayout);
+}
+
+function togglePioEnabled() {
+	pioEnabled = !pioEnabled;
+	setPioEnabled(pioEnabled);
+	if (pioEnabled) {
+		pioDraggable = getStoredPioDraggable();
+	}
+}
+
+function togglePioDraggable() {
+	pioDraggable = !pioDraggable;
+	setPioDraggable(pioDraggable);
 }
 
 function resetLayout() {
@@ -82,6 +103,8 @@ onMount(() => {
 	sakuraEnabled = getStoredSakuraEnabled();
 	kaomojiEnabled = getStoredKaomojiEnabled();
 	ultrawidePostLayout = getStoredUltrawidePostLayout();
+	pioEnabled = getStoredPioEnabled();
+	pioDraggable = getStoredPioDraggable();
 
 	const savedLayout = siteConfig.postListLayout?.enable
 		? sessionStorage.getItem("postListLayout") ||
@@ -150,6 +173,58 @@ onMount(() => {
 							<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
 								class:left-0.5={!kaomojiEnabled}
 								class:left-5={kaomojiEnabled}></div>
+						</div>
+					</button>
+				{/if}
+			</div>
+		</div>
+	{/if}
+
+	{#if isPioSwitchable}
+		<div class="mt-2 mb-2">
+			<div
+				class="flex gap-2 font-bold text-lg text-neutral-900 dark:text-neutral-100 transition relative ml-3 mb-2
+				before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
+				before:absolute before:-left-3 before:top-1/2 before:-translate-y-1/2"
+			>
+				{i18n(I18nKey.pioSettings)}
+			</div>
+			<div class="space-y-1">
+				<button
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class:bg-(--btn-regular-bg-hover)={pioEnabled}
+					onclick={togglePioEnabled}
+				>
+					<Icon icon="material-symbols:smart-toy-outline-rounded" class="text-[1.25rem] shrink-0" />
+					<span class="flex-1">
+						<span class="block text-sm">{i18n(I18nKey.pioEnabled)}</span>
+						<span class="block text-xs opacity-60">{i18n(I18nKey.pioEnabledHint)}</span>
+					</span>
+					<div class="w-10 h-5 rounded-full transition-all duration-200 relative shrink-0"
+						class:bg-(--primary)={pioEnabled}
+						class:bg-(--btn-regular-bg-active)={!pioEnabled}>
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+							class:left-0.5={!pioEnabled}
+							class:left-5={pioEnabled}></div>
+					</div>
+				</button>
+				{#if pioEnabled}
+					<button
+						class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+						class:bg-(--btn-regular-bg-hover)={pioDraggable}
+						onclick={togglePioDraggable}
+					>
+						<Icon icon="material-symbols:pan-tool-outline-rounded" class="text-[1.25rem] shrink-0" />
+						<span class="flex-1">
+							<span class="block text-sm">{i18n(I18nKey.pioDraggable)}</span>
+							<span class="block text-xs opacity-60">{i18n(I18nKey.pioDraggableHint)}</span>
+						</span>
+						<div class="w-10 h-5 rounded-full transition-all duration-200 relative shrink-0"
+							class:bg-(--primary)={pioDraggable}
+							class:bg-(--btn-regular-bg-active)={!pioDraggable}>
+							<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+								class:left-0.5={!pioDraggable}
+								class:left-5={pioDraggable}></div>
 						</div>
 					</button>
 				{/if}

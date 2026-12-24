@@ -399,6 +399,19 @@ else {
 # 5. Build
 # ------------------------------------------------------------------
 if (-not $NoBuild) {
+	# Generate missing album thumbnails before Astro copies public/ to dist.
+	# Incremental; a failure only downgrades lists to full images.
+	$thumbScript = Join-Path $PSScriptRoot "mjs\make-thumbnails.mjs"
+	if (Test-Path $thumbScript) {
+		Step "Preparing album thumbnails"
+		cmd /c "node `"$thumbScript`" 2>&1" | Select-Object -Last 4
+		if ($LASTEXITCODE -ne 0) {
+			Warn "Thumbnail generation failed; album pages will fall back to full images"
+		} else {
+			Ok "Album thumbnails ready"
+		}
+	}
+
 	Step "Building (about a minute)"
 
 	$logFile = Join-Path $Root "build.log"

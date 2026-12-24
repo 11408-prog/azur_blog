@@ -226,13 +226,13 @@ async function getImageSize(
 		// 直接用路径在 Windows 下遇到日文全角括号会解析失败（"Input file is missing"），
 		// 改从文件描述符读，绕开路径编码问题
 		const fd = fs.openSync(filePath, "r");
-		let meta;
+		let meta: { width?: number; height?: number } | null = null;
 		try {
 			meta = await sharp(fs.readFileSync(fd)).metadata();
 		} finally {
 			fs.closeSync(fd);
 		}
-		if (!meta.width || !meta.height) return null;
+		if (!meta || !meta.width || !meta.height) return null;
 		const size = { width: meta.width, height: meta.height };
 		imageSizeCache.set(filePath, size);
 		return size;
@@ -241,7 +241,10 @@ async function getImageSize(
 	}
 }
 
-async function scanPhotos(folderPath: string, albumId: string): Promise<Photo[]> {
+async function scanPhotos(
+	folderPath: string,
+	albumId: string,
+): Promise<Photo[]> {
 	const photos: Photo[] = [];
 	const files = fs.readdirSync(folderPath);
 
@@ -296,6 +299,16 @@ async function scanPhotos(folderPath: string, albumId: string): Promise<Photo[]>
 		const actualFile = fileWebpMap.get(file) || file;
 		const src = withBase(`/images/albums/${albumId}/${actualFile}`);
 
+		// 缩略图由 脚本/mjs/make-thumbnails.mjs 生成在相册目录的 thumbs/ 下；
+		// 存在时才给 thumbnail（没生成过的环境回退原图，例如 CI 直接 pnpm build）
+		const thumbName = `${path.basename(actualFile, path.extname(actualFile))}.webp`;
+		const thumbExists = fs.existsSync(
+			path.join(folderPath, "thumbs", thumbName),
+		);
+		const thumbnail = thumbExists
+			? withBase(`/images/albums/${albumId}/thumbs/${thumbName}`)
+			: undefined;
+
 		// 读取真实尺寸：有 width/height 后浏览器能提前锁定宽高比，
 		// 避免 CSS 多列瀑布流在图片陆续加载时反复重新平衡导致的跳动
 		const size = await getImageSize(path.join(folderPath, actualFile));
@@ -303,6 +316,7 @@ async function scanPhotos(folderPath: string, albumId: string): Promise<Photo[]>
 		photos.push({
 			id: `${albumId}-photo-${index}`,
 			src,
+			thumbnail,
 			alt: baseName,
 			title: baseName,
 			tags: tags,

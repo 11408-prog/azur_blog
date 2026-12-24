@@ -80,7 +80,8 @@ function renderRelatedCard(target: AlbumGroup, index: number): string {
 	const cardPhoto = target.photos[index];
 	const alt = cardPhoto.alt || cardPhoto.title || "";
 	const href = getAlbumPhotoUrl(target.id, index);
-	return `<a href="${escapeHtml(href)}" class="group block aspect-square overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-800" title="${escapeHtml(alt)}"><img src="${escapeHtml(cardPhoto.src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" /></a>`;
+	const thumb = cardPhoto.thumbnail || cardPhoto.src;
+	return `<a href="${escapeHtml(href)}" class="group block aspect-square overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-800" title="${escapeHtml(alt)}"><img src="${escapeHtml(thumb)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" /></a>`;
 }
 
 /**
@@ -121,11 +122,11 @@ function renderPhotoDetail(): string {
 	const nextLabel = escapeHtml(labels.next);
 
 	const prevLink = prevUrl
-		? `<a href="${prevUrl}" class="btn-regular justify-center gap-1.5 rounded-lg px-3 py-2 text-sm">${prevIcon}${prevLabel}</a>`
+		? `<a href="${prevUrl}" data-photo-nav="prev" class="btn-regular justify-center gap-1.5 rounded-lg px-3 py-2 text-sm">${prevIcon}${prevLabel}</a>`
 		: `<span class="btn-regular pointer-events-none justify-center gap-1.5 rounded-lg px-3 py-2 text-sm opacity-40">${prevIcon}${prevLabel}</span>`;
 
 	const nextLink = nextUrl
-		? `<a href="${nextUrl}" class="btn-regular justify-center gap-1.5 rounded-lg px-3 py-2 text-sm">${nextLabel}${nextIcon}</a>`
+		? `<a href="${nextUrl}" data-photo-nav="next" class="btn-regular justify-center gap-1.5 rounded-lg px-3 py-2 text-sm">${nextLabel}${nextIcon}</a>`
 		: `<span class="btn-regular pointer-events-none justify-center gap-1.5 rounded-lg px-3 py-2 text-sm opacity-40">${nextLabel}${nextIcon}</span>`;
 
 	const tagsHtml =
@@ -221,11 +222,13 @@ const encryptedContent = album.password
 			console.error("Failed to load Iconify:", error);
 		});
 	</script>
+	<script is:inline src={withBase("/js/photo-navigation.js")}></script>
 
 	<div class="w-full">
 		<div class="mb-3 flex items-center justify-between gap-3 px-1">
 			<a
 				href={albumHref}
+				data-photo-back
 				class="inline-flex items-center gap-1.5 text-sm text-neutral-600 transition-colors hover:text-(--primary) dark:text-neutral-300"
 			>
 				<Icon name="material-symbols:arrow-back" class="text-base" />

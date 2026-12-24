@@ -44,7 +44,8 @@ if (isEncrypted) {
 			// 预设宽高比，避免图片加载时瀑布流跳动
 			const ratio = photo.width && photo.height ? photo.width + " / " + photo.height : "3 / 4";
 			const wh = photo.width && photo.height ? ` width="${photo.width}" height="${photo.height}"` : "";
-			return `<div class="gallery-masonry-item"><a href="${href}" class="block rounded-lg overflow-hidden"><img src="${photo.src}" alt="${alt}"${wh} loading="lazy" decoding="async" style="aspect-ratio: ${ratio};" class="w-full rounded-lg" /></a></div>`;
+			const thumb = photo.thumbnail || photo.src;
+			return `<div class="gallery-masonry-item"><a href="${href}" class="block rounded-lg overflow-hidden"><img src="${thumb}" alt="${alt}"${wh} loading="lazy" decoding="async" style="aspect-ratio: ${ratio};" class="w-full rounded-lg" /></a></div>`;
 		})
 		.join("");
 	const wrappedHtml = `<div class="gallery-masonry">${photoHtml}</div>`;
@@ -194,7 +195,7 @@ if (isEncrypted) {
 					<div class="gallery-masonry">
 						{album.photos.map((photo: Photo, index: number) => (
 							<PhotoCard
-								src={photo.src}
+								src={photo.thumbnail || photo.src}
 								alt={photo.alt || photo.title || ""}
 								albumId={album.id}
 								href={getAlbumPhotoUrl(album.id, index)}

@@ -12,6 +12,17 @@ const modelConfigs = modelPaths.map((p) => ({ path: p }));
 
 const position = config.position === "right" ? "bottom-right" : "bottom-left";
 
+const petType = config.type ?? "live2d";
+const isPsd = petType === "psd";
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+const psdFile = config.psdFile ?? "/pio/models/example.psd";
+const psdUrl = /^https?:\/\//.test(psdFile)
+	? psdFile
+	: `${basePath}/${psdFile.replace(/^\/+/, "")}`;
+const frameSrc = isPsd
+	? `${basePath}/pio/psd-pet.html?psd=${encodeURIComponent(psdUrl)}`
+	: `${basePath}/pio/live2d-host.html`;
+
 const tipsData: Record<string, unknown> = {};
 if (config.tips) {
 	if (config.tips.welcomeMessage)
@@ -54,25 +65,33 @@ if (Object.keys(tipsData).length > 0) {
 }
 
 const widgetWidth = config.width ?? 280;
+const frameWidth = isPsd ? (config.psdWidth ?? widgetWidth) : widgetWidth;
 const hiddenOnMobile = config.hiddenOnMobile ?? true;
 const isRight = config.position === "right";
 ---
 
 <iframe
 	id="l2d-iframe"
-	src={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/pio/live2d-host.html`}
+	data-src={frameSrc}
+	data-type={petType}
+	data-position={isRight ? "right" : "left"}
 	allowtransparency="true"
 	style={"position: fixed; z-index: 999; pointer-events: none; border: none; bottom: 0;"
 		+ (isRight ? " right: 0;" : " left: 0;")
-		+ " width: " + widgetWidth + "px;"
-		+ " height: 600px;"
+		+ " width: " + frameWidth + "px;"
+		+ " height: " + (isPsd ? frameWidth : 600) + "px;"
 		+ " opacity: 0;"}
 	data-config={JSON.stringify(widgetConfig)}
 	data-hidden-on-mobile={hiddenOnMobile ? "true" : "false"}
-	data-width={widgetWidth}
+	data-width={frameWidth}
 ></iframe>
 
 <script>
+	import {
+		getStoredPioDraggable,
+		getStoredPioEnabled,
+	} from "@/utils/setting-utils";
+
 	type PioController = {
 		update: (
 			el: HTMLIFrameElement,
@@ -118,25 +137,219 @@ const isRight = config.position === "right";
 			let pendingInit: number | undefined;
 			let swupHooksRegistered = false;
 
-			function applyVisibility() {
+			// 看板娘设置：加载开关 / 拖动开关（Both 存 localStorage，由设置面板写入）
+			const PIO_POS_KEY = "pioPosition";
+			let petLoaded = false;
+			let petPos: { x: number; y: number } | null = null;
+			let dragOverlay: HTMLDivElement | null = null;
+			let dragState: {
+				pointerId: number;
+				startX: number;
+				startY: number;
+				originX: number;
+				originY: number;
+			} | null = null;
+
+			function isBlockedByMobile() {
+				return (
+					currentHiddenOnMobile && window.innerWidth <= PIO_MOBILE_BREAKPOINT
+				);
+			}
+
+			function ensureFrameSrc() {
 				if (!currentEl) return;
-				if (
-					currentHiddenOnMobile &&
-					window.innerWidth <= PIO_MOBILE_BREAKPOINT
-				) {
+				if (!currentEl.getAttribute("src")) {
+					const src = currentEl.dataset.src;
+					if (src) currentEl.src = src;
+				}
+			}
+
+			function getFrameBox() {
+				const fallback = Number(currentEl?.dataset.width) || 280;
+				const width = currentEl?.offsetWidth || fallback;
+				const height =
+					currentEl?.offsetHeight ||
+					(currentEl?.dataset.type === "psd" ? width : 600);
+				return { width, height };
+			}
+
+			function clampPetPos(x: number, y: number) {
+				const { width, height } = getFrameBox();
+				const maxX = Math.max(0, window.innerWidth - width);
+				const maxY = Math.max(0, window.innerHeight - height);
+				return {
+					x: Math.min(maxX, Math.max(0, x)),
+					y: Math.min(maxY, Math.max(0, y)),
+				};
+			}
+
+			function resetPetPosition() {
+				if (!currentEl) return;
+				const isRightSide = currentEl.dataset.position === "right";
+				currentEl.style.left = isRightSide ? "auto" : "0px";
+				currentEl.style.right = isRightSide ? "0px" : "auto";
+				currentEl.style.top = "auto";
+				currentEl.style.bottom = "0px";
+			}
+
+			function applyPetPosition() {
+				if (!currentEl) return;
+				if (!petPos) {
+					resetPetPosition();
+					return;
+				}
+				const clamped = clampPetPos(petPos.x, petPos.y);
+				petPos = clamped;
+				currentEl.style.left = `${clamped.x}px`;
+				currentEl.style.top = `${clamped.y}px`;
+				currentEl.style.right = "auto";
+				currentEl.style.bottom = "auto";
+			}
+
+			function savePetPosition() {
+				if (!petPos) return;
+				try {
+					localStorage.setItem(PIO_POS_KEY, JSON.stringify(petPos));
+				} catch {
+					// 忽略隐私模式等 localStorage 不可用的情况
+				}
+			}
+
+			function clearPetPosition() {
+				petPos = null;
+				try {
+					localStorage.removeItem(PIO_POS_KEY);
+				} catch {
+					// 同上
+				}
+			}
+
+			function restorePetPosition() {
+				if (petPos) return;
+				try {
+					const raw = localStorage.getItem(PIO_POS_KEY);
+					if (!raw) return;
+					const parsed = JSON.parse(raw) as { x?: unknown; y?: unknown };
+					if (
+						typeof parsed?.x === "number" &&
+						typeof parsed?.y === "number" &&
+						Number.isFinite(parsed.x) &&
+						Number.isFinite(parsed.y)
+					) {
+						petPos = { x: parsed.x, y: parsed.y };
+					}
+				} catch {
+					// 忽略损坏的存储值
+				}
+			}
+
+			function removeDragOverlay() {
+				if (dragOverlay) {
+					dragOverlay.remove();
+					dragOverlay = null;
+				}
+				dragState = null;
+			}
+
+			function syncDragOverlay() {
+				if (!dragOverlay || !currentEl) return;
+				const rect = currentEl.getBoundingClientRect();
+				dragOverlay.style.left = `${rect.left}px`;
+				dragOverlay.style.top = `${rect.top}px`;
+				dragOverlay.style.width = `${rect.width}px`;
+				dragOverlay.style.height = `${rect.height}px`;
+			}
+
+			function onOverlayPointerDown(event: PointerEvent) {
+				if (!currentEl || !dragOverlay) return;
+				if (event.pointerType === "mouse" && event.button !== 0) return;
+				event.preventDefault();
+				const rect = currentEl.getBoundingClientRect();
+				dragState = {
+					pointerId: event.pointerId,
+					startX: event.clientX,
+					startY: event.clientY,
+					originX: rect.left,
+					originY: rect.top,
+				};
+				dragOverlay.setPointerCapture(event.pointerId);
+				dragOverlay.style.cursor = "grabbing";
+			}
+
+			function onOverlayPointerMove(event: PointerEvent) {
+				if (!dragState || event.pointerId !== dragState.pointerId) return;
+				if (!currentEl) return;
+				event.preventDefault();
+				petPos = clampPetPos(
+					dragState.originX + event.clientX - dragState.startX,
+					dragState.originY + event.clientY - dragState.startY,
+				);
+				applyPetPosition();
+				syncDragOverlay();
+			}
+
+			function onOverlayPointerEnd(event: PointerEvent) {
+				if (!dragState || event.pointerId !== dragState.pointerId) return;
+				dragState = null;
+				if (dragOverlay) dragOverlay.style.cursor = "grab";
+				savePetPosition();
+			}
+
+			function ensureDragOverlay() {
+				if (!dragOverlay) {
+					const overlay = document.createElement("div");
+					overlay.id = "pio-drag-overlay";
+					overlay.setAttribute("aria-hidden", "true");
+					overlay.style.cssText =
+						"position:fixed;z-index:1000;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;";
+					overlay.addEventListener("pointerdown", onOverlayPointerDown);
+					overlay.addEventListener("pointermove", onOverlayPointerMove);
+					overlay.addEventListener("pointerup", onOverlayPointerEnd);
+					overlay.addEventListener("pointercancel", onOverlayPointerEnd);
+					document.body.appendChild(overlay);
+					dragOverlay = overlay;
+				}
+				syncDragOverlay();
+			}
+
+			// 根据设置（是否加载 / 是否可拖动）刷新 iframe 的显示、加载与拖动状态
+			function refreshPet() {
+				if (!currentEl) return;
+				const enabled = getStoredPioEnabled();
+				const blocked = isBlockedByMobile();
+
+				if (!enabled || blocked) {
 					currentEl.style.display = "none";
 				} else {
 					currentEl.style.display = "";
+					ensureFrameSrc();
 				}
+
+				const draggable =
+					enabled &&
+					!blocked &&
+					petLoaded &&
+					currentEl.dataset.type === "psd" &&
+					getStoredPioDraggable();
+
+				if (!draggable) {
+					removeDragOverlay();
+					if (!getStoredPioDraggable() || !enabled) {
+						applyPetPosition();
+					}
+					return;
+				}
+
+				restorePetPosition();
+				applyPetPosition();
+				ensureDragOverlay();
 			}
 
 			function postInit() {
 				if (!currentEl || initSent || isTransitioning) return;
-				if (
-					currentHiddenOnMobile &&
-					window.innerWidth <= PIO_MOBILE_BREAKPOINT
-				)
-					return;
+				if (!currentEl.getAttribute("src")) return;
+				if (isBlockedByMobile()) return;
+				if (!getStoredPioEnabled()) return;
 				currentEl.contentWindow?.postMessage(
 					{ type: "l2d-init", config: currentConfig },
 					"*",
@@ -166,10 +379,15 @@ const isRight = config.position === "right";
 				if (!currentEl || e.source !== currentEl.contentWindow) return;
 
 				if (e.data.type === "l2d-loaded") {
+					const isPsdFrame = currentEl.dataset.type === "psd";
 					const h = e.data.contentHeight || 500;
-					currentEl.style.height = h + "px";
+					petLoaded = true;
+					// PSD 看板娘是固定正方形（宽高都取 psdWidth），不跟随宿主页回报的高度，
+					// 否则 iframe 隐藏时 canvas 尺寸为 0 会把高度改成默认值导致变形
+					if (!isPsdFrame) currentEl.style.height = h + "px";
 					currentEl.style.opacity = "1";
-					currentEl.style.pointerEvents = "auto";
+					currentEl.style.pointerEvents = isPsdFrame ? "none" : "auto";
+					refreshPet();
 				}
 
 				if (e.data.type === "l2d-action") {
@@ -194,8 +412,63 @@ const isRight = config.position === "right";
 
 			window.addEventListener("message", handleMessage);
 			window.addEventListener("resize", () => {
-				applyVisibility();
+				refreshPet();
 				scheduleInit();
+			});
+			window.addEventListener("pio-toggle", () => {
+				refreshPet();
+				if (getStoredPioEnabled()) scheduleInit();
+			});
+			window.addEventListener("pio-draggable-toggle", (event) => {
+				const enabled = (
+					event as CustomEvent<{ enabled?: boolean }>
+				).detail?.enabled;
+				if (!enabled) {
+					clearPetPosition();
+					applyPetPosition();
+				}
+				refreshPet();
+				if (enabled) savePetPosition();
+			});
+
+			// PSD 看板娘：把鼠标位置转发给 iframe 里的角色，让它跟着鼠标歪头/转眼
+			let lookFrame = 0;
+			let pendingLook = { x: 0, y: 0 };
+			function flushLook() {
+				lookFrame = 0;
+				if (
+					!currentEl ||
+					currentEl.dataset.type !== "psd" ||
+					currentEl.style.display === "none"
+				)
+					return;
+				currentEl.contentWindow?.postMessage(
+					{ type: "psd-look", x: pendingLook.x, y: pendingLook.y },
+					"*",
+				);
+			}
+			function queueLook(target: EventTarget | null) {
+				if (!currentEl || currentEl.dataset.type !== "psd") return;
+				if (!(target instanceof Element)) return;
+				if (target.closest("input, textarea, select, [contenteditable='true']")) {
+					pendingLook = { x: 0, y: 0 };
+				} else {
+					pendingLook = { x: lookX, y: lookY };
+				}
+				if (!lookFrame) lookFrame = window.requestAnimationFrame(flushLook);
+			}
+			let lookX = 0;
+			let lookY = 0;
+			window.addEventListener("pointermove", (event) => {
+				if (event.pointerType === "touch") return;
+				lookX = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1));
+				lookY = Math.max(-1, Math.min(1, (event.clientY / window.innerHeight) * 2 - 1));
+				queueLook(event.target);
+			});
+			document.addEventListener("mouseleave", () => {
+				lookX = 0;
+				lookY = 0;
+				queueLook(document.body);
 			});
 
 			if (window.swup) {
@@ -210,6 +483,7 @@ const isRight = config.position === "right";
 				update(nextEl, nextConfig, nextHiddenOnMobile) {
 					const isNewFrame = currentEl !== nextEl;
 					const nextConfigKey = JSON.stringify(nextConfig);
+					if (isNewFrame) petLoaded = false;
 					currentEl = nextEl;
 					currentConfig = nextConfig;
 					currentHiddenOnMobile = nextHiddenOnMobile;
@@ -223,7 +497,7 @@ const isRight = config.position === "right";
 							scheduleInit();
 						});
 					}
-					applyVisibility();
+					refreshPet();
 					if (nextEl.contentDocument?.readyState === "complete") {
 						scheduleInit();
 					}

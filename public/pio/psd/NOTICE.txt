@@ -1,0 +1,21 @@
+PSD pet runtime (public/pio/psd/) — third-party notices
+======================================================
+
+The PSD 看板娘 renders a layered PSD in the browser with the following
+open-source libraries:
+
+- ag-psd.min.js — ag-psd (MIT)
+  https://github.com/Agamnentzar/ag-psd
+
+- shapes.js, rigger.js, genericparts.js — Anime2.5DRig (MIT)
+  https://github.com/852wa/Anime2.5DRig
+  Copyright (c) 2026 hakoniwa
+
+- psd-runtime.js — WebGL renderer extracted from Petra (MIT)
+  https://github.com/ks-kbl/petra (src/live2d/psd/PsdRuntime.ts)
+  which is based on Anime2.5DRig (MIT).
+  Bundled standalone for this blog; includes a small fix so the eyes
+  reopen after a blink (eyeOpenL/R targets are reset each frame).
+
+Model: public/pio/models/example.psd (user-supplied sample PSD).
+Host page: public/pio/psd-pet.html (loaded by src/components/features/pio/Pio.astro).

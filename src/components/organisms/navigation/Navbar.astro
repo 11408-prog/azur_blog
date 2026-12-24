@@ -220,14 +220,14 @@ const iconWebpSrc = hasIconPngFallback
 	}
 
 function loadButtonScript() {
-    const panelButtons = {
+    const panelButtons: Record<string, string> = {
         "display-setting": "display-settings-switch",
         "advanced-setting": "advanced-settings-switch",
         "nav-menu-panel": "nav-menu-switch",
     };
     const panelIds = Object.keys(panelButtons);
 
-    function closeOtherPanels(activePanelId) {
+    function closeOtherPanels(activePanelId: string) {
         panelIds.forEach((id) => {
             if (id !== activePanelId) {
                 document.getElementById(id)?.classList.add("float-panel-closed");
