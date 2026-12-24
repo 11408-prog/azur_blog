@@ -56,8 +56,14 @@ public/images/albums/
 | `location` | 否 | 拍摄地点 | 空 |
 | `tags` | 否 | 标签数组，用于列表页筛选 | `[]` |
 | `hidden` | 否 | 是否隐藏相册（隐藏后不会生成详情页） | `false` |
+| `cover` | 否 | 本地模式的封面：写相册目录里的图片文件名（如 `"150477893_p6 - Essex.png"`），不用另存 `cover.webp`；不写时回退找 `cover.webp` → `cover.jpg` | 空 |
+| `encrypted` | 否 | 设为 `true` 启用加密：自动套用 `src/config/albumConfig.ts` 里的统一密码和提示词，不需要每个相册单独设置 | `false` |
+| `password` | 否 | 单相册自定义密码；写了会覆盖统一密码 | 空 |
+| `passwordHint` | 否 | 单相册自定义密码提示；写了会覆盖统一提示词 | 空 |
 
 > 注意：`layout` / `columns` 目前**没有被代码读取**，写了也不会生效。详情页固定是瀑布流，列表页列数由 `src/pages/albums.astro` 的 CSS 控制。
+>
+> 加密只是**挡住随手点开的访客**：统一密码/提示词和单相册密码都以明文存在于公开仓库和线上 `info.json`，图片文件也在 `public/` 下可直接访问，不要当作真正的保密。
 
 ### 外链图片模式
 
