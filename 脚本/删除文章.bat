@@ -32,8 +32,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist "%~dp0delete-post.mjs" (
-    echo   [ERROR] delete-post.mjs is missing next to this launcher.
+if not exist "%~dp0mjs\delete-post.mjs" (
+    echo   [ERROR] mjs\delete-post.mjs is missing.
     echo.
     pause
     exit /b 1
@@ -44,7 +44,7 @@ REM (for example when testing) keeps the non-interactive behaviour.
 set "INTERACTIVE="
 if "%~1"=="" set "INTERACTIVE=--interactive"
 
-node "%~dp0delete-post.mjs" %INTERACTIVE% %*
+node "%~dp0mjs\delete-post.mjs" %INTERACTIVE% %*
 
 set "CODE=%errorlevel%"
 

@@ -32,8 +32,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist "%~dp0new-album.mjs" (
-    echo   [ERROR] new-album.mjs is missing next to this launcher.
+if not exist "%~dp0mjs\new-album.mjs" (
+    echo   [ERROR] mjs\new-album.mjs is missing.
     echo.
     pause
     exit /b 1
@@ -44,7 +44,7 @@ REM (for example when testing) keeps the non-interactive behaviour.
 set "INTERACTIVE="
 if "%~1"=="" set "INTERACTIVE=--interactive"
 
-node "%~dp0new-album.mjs" %INTERACTIVE% %*
+node "%~dp0mjs\new-album.mjs" %INTERACTIVE% %*
 
 set "CODE=%errorlevel%"
 

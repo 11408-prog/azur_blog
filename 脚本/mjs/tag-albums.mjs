@@ -8,14 +8,14 @@
  *   char    角色，按文件名自动归并，只打出现 2 本以上的高频角色
  *   rating  只给名字带 R18 的相册打 rating:R18
  *
- * 用法：node 脚本/tag-albums.mjs [--dry-run]
+ * 用法：node 脚本/mjs/tag-albums.mjs [--dry-run]
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ALBUMS = path.join(ROOT, "public", "images", "albums");
 
 // 角色归并规则：文件名里的各种写法 → 统一中文名

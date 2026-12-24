@@ -1,7 +1,7 @@
 /**
  * 生成相册照片的感知签名（dHash + 4×4 色调网格），用于详情页的「同相册其他照片」相似推荐。
  *
- * 用法：node 脚本/build-album-similarity.mjs
+ * 用法：node 脚本/mjs/build-album-similarity.mjs
  * 输出：src/data/album-similarity.json（按文件 mtime 增量，已有且未改的图片直接复用）
  */
 import fs from "node:fs";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(SCRIPT_DIR, "..");
+const ROOT = path.resolve(SCRIPT_DIR, "..", "..");
 const ALBUMS_DIR = path.join(ROOT, "public/images/albums");
 const OUT_FILE = path.join(ROOT, "src/data/album-similarity.json");
 

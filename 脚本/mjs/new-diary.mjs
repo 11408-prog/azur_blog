@@ -7,10 +7,10 @@
  *   补图片路径前缀、插到数组末尾、写完做一次语法检查。
  *
  * 用法（在项目根目录执行）：
- *   node 脚本/new-diary.mjs                          # 交互式，一项一项问
- *   node 脚本/new-diary.mjs "今天去了西湖"            # 内容作为第一个参数，其余交互
- *   node 脚本/new-diary.mjs "今天去了西湖" --images 2026-9-25.webp --tags 生活,恋爱
- *   node 脚本/new-diary.mjs "..." --dry-run           # 只打印要插入的内容，不写文件
+ *   node 脚本/mjs/new-diary.mjs                          # 交互式，一项一项问
+ *   node 脚本/mjs/new-diary.mjs "今天去了西湖"            # 内容作为第一个参数，其余交互
+ *   node 脚本/mjs/new-diary.mjs "今天去了西湖" --images 2026-9-25.webp --tags 生活,恋爱
+ *   node 脚本/mjs/new-diary.mjs "..." --dry-run           # 只打印要插入的内容，不写文件
  *
  * 支持的参数：
  *   --images   图片，多个用逗号分隔。只写文件名按已有站内图片处理；
@@ -33,7 +33,7 @@ import readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 // 脚本在 <项目根>/脚本/ 下，项目根是上一级
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DIARY_FILE = path.join(ROOT, "src", "data", "diary.ts");
 const IMAGE_DIR = path.join(ROOT, "public", "images", "diary");
 // 站内图片相对路径（写进 diary.ts 的形式）和实际存放目录
@@ -46,8 +46,8 @@ const HELP = `新建一条日记，自动写进 src/data/diary.ts
   双击 脚本\\写日记.bat                          一项一项问，写完窗口不会关
 
 命令行:
-  node 脚本/new-diary.mjs                       交互式
-  node 脚本/new-diary.mjs "内容" [选项]          内容直接给，其余走参数
+  node 脚本/mjs/new-diary.mjs                       交互式
+  node 脚本/mjs/new-diary.mjs "内容" [选项]          内容直接给，其余走参数
 
 换行:
   内容里写 \\n 就是换行（例：今天去了西湖\\n风很大）
@@ -537,7 +537,7 @@ async function main() {
 
 	if (!content) {
 		fail(
-			'没有内容。用法：node 脚本/new-diary.mjs "今天做了什么"（在终端里直接运行、不带内容时会进入交互模式）',
+			'没有内容。用法：node 脚本/mjs/new-diary.mjs "今天做了什么"（在终端里直接运行、不带内容时会进入交互模式）',
 		);
 	}
 
