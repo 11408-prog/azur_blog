@@ -22,8 +22,9 @@
  *   --location     地点
  *   --tags         标签，多个用逗号分隔（中英文逗号都认）
  *   --hidden       隐藏相册（构建期跳过，列表和详情页都不生成）
- *   --password     相册密码；填了才启用加密（注意：密码在公开仓库里是明文）
- *   --hint         密码提示，仅在有 --password 时写入
+ *   --encrypted    启用加密，使用 src/config/albumConfig.ts 的统一密码和提示词
+ *   --password     单独覆盖本相册密码（注意：密码在公开仓库里是明文）；给了它就不再用统一密码
+ *   --hint         单独覆盖本相册密码提示，仅在有 --password 时写入
  *   --cover        封面图：webp / jpg 的本地路径，可把文件直接拖进窗口；
  *                  会真复制到相册目录并命名 cover.webp / cover.jpg
  *   --file         直接指定 info.json 的完整路径（测试用）
@@ -62,8 +63,9 @@ const HELP = `新建一个相册，在 public/images/albums/<目录名>/ 下生�
   --location <地点>    拍摄地点
   --tags <标签1,标签2> 标签，中英文逗号都认
   --hidden            隐藏相册：构建期跳过，不生成页面
-  --password <密码>    相册密码（注意：密码在公开仓库里是明文）
-  --hint <提示>        密码提示，需配合 --password
+  --encrypted         启用加密：使用 src/config/albumConfig.ts 的统一密码和提示词
+  --password <密码>    单独覆盖本相册密码（明文写进公开仓库；给了它就不再用统一密码）
+  --hint <提示>        单独覆盖密码提示，需配合 --password
   --cover <图片路径>   封面图，webp/jpg 本地文件；会真复制到相册目录
                        可从资源管理器把图片拖进窗口
   --file <路径>        直接指定 info.json 完整路径（测试用）
@@ -103,6 +105,10 @@ function parseArgs(argv) {
 		}
 		if (arg === "--hidden") {
 			options.hidden = true;
+			continue;
+		}
+		if (arg === "--encrypted") {
+			options.encrypted = true;
 			continue;
 		}
 		if (arg === "--force") {
@@ -220,6 +226,8 @@ function buildInfo(album) {
 	if (album.password) {
 		info.password = album.password;
 		if (album.hint) info.passwordHint = album.hint;
+	} else if (album.encrypted) {
+		info.encrypted = true;
 	}
 	return `${JSON.stringify(info, null, "\t")}\n`;
 }
@@ -242,6 +250,9 @@ function verifyFile(file, album) {
 	if (album.password && data.password !== album.password) {
 		return "password 写进去后和预期不一致";
 	}
+	if (album.encrypted && data.encrypted !== true) {
+		return "encrypted 写进去后和预期不一致";
+	}
 	return null;
 }
 
@@ -262,6 +273,7 @@ async function main() {
 	let location = (options.location || "").trim();
 	let tags = splitList(options.tags);
 	let hidden = Boolean(options.hidden);
+	let encrypted = Boolean(options.encrypted);
 	let password = (options.password || "").trim();
 	let hint = (options.hint || "").trim();
 	let coverInput = (options.cover || "").trim();
@@ -356,10 +368,10 @@ async function main() {
 				const hiddenAnswer = (await prompt("隐藏相册？（y/N）: ")).trim();
 				hidden = /^y(es)?$/i.test(hiddenAnswer);
 
-				password = (await prompt("密码（回车 = 不加密）: ")).trim();
-				if (password) {
-					hint = (await prompt("密码提示（回车跳过）: ")).trim();
-				}
+				const encryptedAnswer = (
+					await prompt("使用统一密码加密相册？（y/N）: ")
+				).trim();
+				encrypted = /^y(es)?$/i.test(encryptedAnswer);
 
 				coverInput = (
 					await prompt("封面图（webp/jpg，可拖入文件；回车跳过）: ")
@@ -388,8 +400,11 @@ async function main() {
 	}
 
 	tags = [...new Set(tags)];
-	if (hint && !password) {
-		console.log("[提示] 填了密码提示但没有密码，hint 不会写入 info.json\n");
+	if (password) {
+		// 显式给了单相册密码时，以单相册密码为准，忽略 --encrypted
+		encrypted = false;
+	} else if (hint) {
+		console.log("[提示] 填了密码提示但没有 --password，hint 不会写入 info.json\n");
 		hint = "";
 	}
 
@@ -411,7 +426,7 @@ async function main() {
 		);
 	}
 
-	const album = { title, hidden, description, date, location, tags, password, hint };
+	const album = { title, hidden, description, date, location, tags, encrypted, password, hint };
 	const content = buildInfo(album);
 	const coverTarget = coverPlan
 		? path.join(albumDir, coverPlan.destName)
@@ -490,6 +505,11 @@ async function main() {
 		console.log(
 			"[注意] 密码会明文写进公开的仓库和线上 info.json，且图片文件可被直接下载；\n" +
 				"       这只是挡住随手点开的访客，不是真保密。",
+		);
+	} else if (encrypted) {
+		console.log(
+			"[注意] 已启用加密：使用 src/config/albumConfig.ts 的统一密码和提示词；\n" +
+				"       密码/提示词明文写在公开配置里，图片文件也可被直接下载，不是真保密。",
 		);
 	}
 	console.log("\n下一步：");

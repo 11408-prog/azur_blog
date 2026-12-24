@@ -7,6 +7,5 @@
 	"tags": ["Kawai", "Cute", "Moe","Beautiful","碧蓝航线"],
 	"layout": "masonry",
 	"columns": 3,
-	"password": "107912103",
-	"passwordHint": "烟峦和白灰一起去找企业玩"
+	"encrypted": false
 }
