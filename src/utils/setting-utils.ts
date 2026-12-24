@@ -3,6 +3,7 @@ import { DARK_MODE, DEFAULT_THEME, LIGHT_MODE } from "@constants/constants";
 import {
 	fullscreenWallpaperConfig,
 	kaomojiConfig,
+	pioConfig,
 	sakuraConfig,
 	siteConfig,
 } from "@/config";
@@ -480,4 +481,39 @@ export function getStoredUltrawidePostLayout(): boolean {
 export function setUltrawidePostLayout(enabled: boolean): void {
 	localStorage.setItem("ultrawidePostLayout", String(enabled));
 	document.documentElement.dataset.ultrawidePost = String(enabled);
+}
+
+// ─── Pio 看板娘 ──────────────────────────────────────────────
+
+export function getDefaultPioEnabled(): boolean {
+	return pioConfig.enable;
+}
+
+export function getStoredPioEnabled(): boolean {
+	if (!pioConfig.enable) return false;
+	const stored = localStorage.getItem("pioEnabled");
+	return stored !== null ? stored === "true" : getDefaultPioEnabled();
+}
+
+export function setPioEnabled(enabled: boolean): void {
+	localStorage.setItem("pioEnabled", String(enabled));
+	document.documentElement.setAttribute("data-pio-enabled", String(enabled));
+	window.dispatchEvent(new CustomEvent("pio-toggle", { detail: { enabled } }));
+}
+
+export function getDefaultPioDraggable(): boolean {
+	return pioConfig.enable && (pioConfig.mode ?? "draggable") === "draggable";
+}
+
+export function getStoredPioDraggable(): boolean {
+	if (!pioConfig.enable) return false;
+	const stored = localStorage.getItem("pioDraggable");
+	return stored !== null ? stored === "true" : getDefaultPioDraggable();
+}
+
+export function setPioDraggable(enabled: boolean): void {
+	localStorage.setItem("pioDraggable", String(enabled));
+	window.dispatchEvent(
+		new CustomEvent("pio-draggable-toggle", { detail: { enabled } }),
+	);
 }

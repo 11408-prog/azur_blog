@@ -516,7 +516,10 @@ export interface FullscreenWallpaperConfig {
  */
 export interface PioConfig {
 	enable: boolean; // 是否启用看板娘
-	models?: string[]; // 模型文件路径数组（支持 .model.json 和 .model3.json）
+	type?: "live2d" | "psd"; // 看板娘类型：live2d = 标准 Live2D 模型（默认），psd = 分层 PSD 自动绑定
+	psdFile?: string; // PSD 文件路径（type 为 psd 时使用，如 /pio/models/example.psd）
+	psdWidth?: number; // PSD 看板娘显示宽度（type 为 psd 时使用；默认沿用 width，可用来单独校准体型大小）
+	models?: string[]; // 模型文件路径数组（支持 .model.json 和 .model3.json，type 为 live2d 时使用）
 	position?: "left" | "right"; // 看板娘位置
 	width?: number; // 看板娘宽度
 	height?: number; // 看板娘高度

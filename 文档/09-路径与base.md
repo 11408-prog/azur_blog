@@ -18,7 +18,7 @@
 | 页面内联脚本 404 | 多个 `pages/*.astro` 里的 `<script src="/js/...">` | 筛选标签、友链交互失效 |
 | 404 页"返回首页"跳错 | `pages/404.astro` 的 `href="/"` | 点到域名根 |
 | 相册返回按钮 | `albums/[id]/index.astro` 的 `href="/albums/"` | 404 |
-| 看板娘 iframe | `features/pio/Pio.astro` | 空白。现已改用 `BASE_URL` 拼接路径（当前 `enable: false`，未在线上暴露过） |
+| 看板娘 iframe | `features/pio/Pio.astro` | 空白。现已改用 `BASE_URL` 拼接路径；当前启用 PSD 看板娘（`type: "psd"`），宿主页 `psd-pet.html` 与 PSD 文件 URL 都按 base 传入 iframe，可正常在 `/azur_blog/` 下加载。标准 Live2D 的 `live2d-host.html` 内部仍写死根路径（当前未使用） |
 
 ## 规定
 

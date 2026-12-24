@@ -80,6 +80,8 @@ public/images/albums/
 
 维度可以随意新增，筛选栏会自动多出一组，不用改代码。批量整理用 `node 脚本/mjs/tag-albums.mjs`（先看 `--dry-run`）。
 
+> 相册目录里的 `thumbs/` 子目录是列表缩略图（`脚本/mjs/make-thumbnails.mjs` 自动生成，已被 git 忽略），不用手动维护；扫描器只扫相册根目录的图片，不会把它当成照片。
+
 > 注意：`layout` / `columns` 目前**没有被代码读取**，写了也不会生效。详情页固定是瀑布流，列表页列数由 `src/pages/albums.astro` 的 CSS 控制。
 >
 > 加密只是**挡住随手点开的访客**：统一密码/提示词和单相册密码都以明文存在于公开仓库和线上 `info.json`，图片文件也在 `public/` 下可直接访问，不要当作真正的保密。
