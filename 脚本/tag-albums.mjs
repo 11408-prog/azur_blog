@@ -20,10 +20,10 @@ const ALBUMS = path.join(ROOT, "public", "images", "albums");
 
 // 角色归并规则：文件名里的各种写法 → 统一中文名
 const CHAR_RULES = [
-	[/St\.?\s*Louis|セントルイス/i, "圣路易斯"],
+	[/St\.?[\s-]*Louis|セントルイス/i, "圣路易斯"],
 	[/Gouden\s*Leeuw/i, "金色雄狮"],
 	[/Cowpens|カウペンス/i, "考彭斯"],
-	[/New\s*Jersey|ニュージャージー|新泽西/i, "新泽西"],
+	[/New[\s-]*Jersey|ニュージャージー|新泽西/i, "新泽西"],
 	[/Hindenburg|ヒンデンブルク|兴登堡/i, "兴登堡"],
 	[/Mogador|モガドール|莫加多尔/i, "莫加多尔"],
 	[/Essex|エセックス/i, "埃塞克斯"],
@@ -45,7 +45,7 @@ const CHAR_RULES = [
 	[/Cleopatra|クレオパトラ|克里奥帕特拉/i, "克里奥帕特拉"],
 	[/Aegir|エーギル|埃吉尔/i, "埃吉尔"],
 	[/Honolulu|ホノルル|火奴鲁鲁/i, "火奴鲁鲁"],
-	[/Prinz\s*Eugen|プリンツ・オイゲン|欧根亲王/i, "欧根亲王"],
+	[/Prinz[\s-]*Eugen|(?:^|[\s-])Eugen(?:[\s-]|$)|プリンツ・オイゲン|欧根亲王/i, "欧根亲王"],
 	[/Emden|エムデン|埃姆登/i, "埃姆登"],
 	[/Regensburg|レーゲンスブルク|雷根斯堡/i, "雷根斯堡"],
 	[/Alvito|アルヴィト|阿尔维托/i, "阿尔维托"],
@@ -56,7 +56,23 @@ const CHAR_RULES = [
 	[/Mortis/i, "Mortis"],
 	[/Soyorin|爽世/i, "长崎爽世"],
 	[/祥子/i, "丰川祥子"],
-	[/^2b(?:\s|$)/i, "2B"],
+	[/拉菲Ⅱ|拉菲|ラフィー|Laffey/i, "拉菲"],
+	[/愛宕|爱宕|Atago/i, "爱宕"],
+	[/高雄|Takao/i, "高雄"],
+	[/江風|江风|Kawakaze/i, "江风"],
+	[/長風|长风/i, "长风"],
+	[/独角兽|ユニコーン|Unicorn/i, "独角兽"],
+	[/海伦娜|ヘレナ|Helena/i, "海伦娜"],
+	[/莫洛托夫|モロトフ|Molotov/i, "莫洛托夫"],
+	[/瑞鶴|瑞鹤|Zuikaku/i, "瑞鹤"],
+	[/アルビオン|Albion|阿尔比恩/i, "阿尔比恩"],
+	[/恶毒|Le[\s-]*malin|ル・マラン/i, "恶毒"],
+	[/百眼巨人|アーガス|Argus/i, "百眼巨人"],
+	[/那不勒斯|ナポリ|Napoli/i, "那不勒斯"],
+	[/島風|岛风|Shimakaze/i, "岛风"],
+	[/初月|Hatsuzuki/i, "初月"],
+	[/時雨|时雨|Shigure/i, "时雨"],
+	[/^2b(?:[\s-]|$)/i, "2B"],
 ];
 
 const IMAGE_RE = /\.(webp|jpg|jpeg|png|gif|avif)$/i;
