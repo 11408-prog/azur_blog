@@ -92,7 +92,10 @@ function renderPhotoDetail(): string {
 	const nextIndex = photoIndex < total - 1 ? photoIndex + 1 : -1;
 	const caption = photo.alt || photo.title || album.title || "";
 	const description = photo.description || album.description || "";
-	const albumTags = Array.isArray(album.tags) ? album.tags : [];
+	// 右侧只展示相册级标签（ip/medium/rating 等）；char: 角色标签仅用于相册列表筛选，不在照片详情里展示
+	const albumTags = (Array.isArray(album.tags) ? album.tags : []).filter(
+		(tag) => !/^char:/i.test(String(tag)),
+	);
 	const photoDate = photo.date || album.date || "";
 	const photoLocation = photo.location || album.location || "";
 
