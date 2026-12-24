@@ -78,7 +78,7 @@ public/images/albums/
 "tags": ["ip:碧蓝航线", "medium:3D", "char:企业", "rating:R18"]
 ```
 
-维度可以随意新增，筛选栏会自动多出一组，不用改代码。批量整理用 `node 脚本/tag-albums.mjs`（先看 `--dry-run`）。
+维度可以随意新增，筛选栏会自动多出一组，不用改代码。批量整理用 `node 脚本/mjs/tag-albums.mjs`（先看 `--dry-run`）。
 
 > 注意：`layout` / `columns` 目前**没有被代码读取**，写了也不会生效。详情页固定是瀑布流，列表页列数由 `src/pages/albums.astro` 的 CSS 控制。
 >
