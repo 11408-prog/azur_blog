@@ -201,24 +201,41 @@ const ALBUM_IMAGE_EXTENSIONS = new Set([
 	".tif",
 ]);
 
-// 拖入多个文件时 Windows 给出 `"a b.jpg" "c.jpg"`；除逗号外也按成对引号拆
+// Windows 拖入多个文件时给出 `"a b.jpg" "c.jpg"`。必须先识别引号，
+// 不能先按逗号拆，否则 `"Sunset, Moonset.jpg"` 会被切成两半。
+// 引号只在一项的开头生效，文件名中间的撇号（如 Apollo 17's）不受影响。
 function splitImageItems(value) {
 	if (!value) return [];
+	const text = String(value);
 	const items = [];
-	for (const part of String(value).split(/[,，]/)) {
-		const trimmed = part.trim();
-		if (!trimmed) continue;
-		const quoted = [...trimmed.matchAll(/"([^"]+)"|'([^']+)'/g)].map(
-			(match) => match[1] ?? match[2],
-		);
-		const leftover = trimmed.replace(/"[^"]+"|'[^']+'|\s+/g, "");
-		if (quoted.length > 1 && leftover === "") {
-			items.push(...quoted);
-		} else {
-			items.push(trimmed.replace(/^["']|["']$/g, "").trim());
+	let index = 0;
+
+	const skipSeparators = () => {
+		while (index < text.length && /[\s,，]/.test(text[index])) index++;
+	};
+
+	while (index < text.length) {
+		skipSeparators();
+		if (index >= text.length) break;
+
+		const quote = text[index];
+		if (quote === '"' || quote === "'") {
+			index++;
+			const start = index;
+			while (index < text.length && text[index] !== quote) index++;
+			const item = text.slice(start, index).trim();
+			if (item) items.push(item);
+			if (index < text.length) index++;
+			continue;
 		}
+
+		const start = index;
+		while (index < text.length && !/[,，]/.test(text[index])) index++;
+		const item = text.slice(start, index).trim();
+		if (item) items.push(item);
 	}
-	return items.filter(Boolean);
+
+	return items;
 }
 
 function sanitizePhotoName(file) {

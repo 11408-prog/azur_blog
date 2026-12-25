@@ -1,0 +1,103 @@
+---
+import PasswordProtection from "@components/features/auth/PasswordProtection.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getContentEncryptor } from "@utils/crypto-utils";
+
+import { siteConfig, withBase } from "../../config";
+import { albumEncryptionConfig } from "../../config/albumConfig";
+import I18nKey from "../../i18n/i18nKey";
+import { i18n } from "../../i18n/translation";
+import type { Comic } from "../../types/comic";
+import { scanComics } from "../../utils/comic-scanner";
+
+if (!siteConfig.featurePages.comics) {
+	return Astro.redirect(withBase("/404/"));
+}
+
+export const getStaticPaths = async () => {
+	const comics = await scanComics();
+	return comics.map((comic) => ({
+		params: { id: comic.id },
+		props: { comic },
+	}));
+};
+
+interface Props {
+	comic: Comic;
+}
+
+const { comic } = Astro.props;
+const title = i18n(I18nKey.comics);
+const backLabel = i18n(I18nKey.comicsBack);
+const pageUnit = i18n(I18nKey.comicsPageUnit);
+const total = comic.pages.length;
+
+function escapeHtml(value: unknown): string {
+	return String(value ?? "")
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("'", "&#39;");
+}
+
+const backSvg =
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
+const backHref = withBase("/comics/");
+const fancyboxGroup = escapeHtml(`comic-${comic.id}`);
+const titleHtml = escapeHtml(comic.title);
+
+// 长条纵向滚动：每页一张图，点击进 Fancybox 全屏看图（左右方向键翻页由 Fancybox 处理）
+const pagesHtml = comic.pages
+	.map((page, index) => {
+		const src = escapeHtml(page.src);
+		const position = `${index + 1}/${total}`;
+		const dimension =
+			(page.width ? ` width="${page.width}"` : "") +
+			(page.height ? ` height="${page.height}"` : "");
+		return `<a class="comic-page" href="${src}" data-no-swup data-fancybox="${fancyboxGroup}" aria-label="${titleHtml} ${position}"><img src="${src}" alt="${titleHtml} ${position}"${dimension} loading="lazy" decoding="async" /></a>`;
+	})
+	.join("");
+
+const readerHtml = `<div class="comic-reader">
+  <div class="comic-topbar"><a class="comic-back" href="${escapeHtml(backHref)}">${backSvg}${escapeHtml(backLabel)}</a></div>
+  <header class="comic-header"><h1 class="comic-title">${titleHtml}</h1><span class="comic-page-count">${total} ${escapeHtml(pageUnit)}</span></header>
+  <div class="comic-pages">${pagesHtml}</div>
+</div>`;
+
+// 整页内容加密；密码与提示复用相册统一配置
+const password = albumEncryptionConfig.password;
+if (!password) {
+	console.warn(
+		"漫画板块没有配置密码（src/config/albumConfig.ts），本次不加密直接显示内容",
+	);
+}
+const encryptedContent = password
+	? getContentEncryptor(password)(readerHtml)
+	: "";
+---
+
+<MainGridLayout title={title} description={title}>
+	<script>
+		import("../../scripts/right-sidebar-layout.js");
+		import { loadIconify } from "../../utils/icon-loader";
+
+		loadIconify().catch((error) => {
+			console.error("Failed to load Iconify:", error);
+		});
+	</script>
+
+	<div class="w-full">
+		{
+			password ? (
+				<PasswordProtection
+					encryptedContent={encryptedContent}
+					hint={albumEncryptionConfig.passwordHint}
+					sessionStorageKey="comics-password"
+				/>
+			) : (
+				<Fragment set:html={readerHtml} />
+			)
+		}
+	</div>
+</MainGridLayout>

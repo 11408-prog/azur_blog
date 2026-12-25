@@ -403,6 +403,13 @@ enum I18nKey {
 	randomPosts = "randomPosts",
 	smartRecommend = "smartRecommend",
 	randomRecommend = "randomRecommend",
+
+	// 漫画板块
+	comics = "comics",
+	comicsSubtitle = "comicsSubtitle",
+	comicsBack = "comicsBack",
+	comicsPageUnit = "comicsPageUnit",
+	comicsEmpty = "comicsEmpty",
 }
 
 export default I18nKey;

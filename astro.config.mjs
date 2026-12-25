@@ -232,7 +232,10 @@ export default defineConfig({
 		svelte({
 			preprocess: vitePreprocess(),
 		}),
-		sitemap(),
+		sitemap({
+			// 漫画板块是密码门内容，页面照常生成但不提交给搜索引擎
+			filter: (page) => !new URL(page).pathname.startsWith(`${BASE}/comics/`),
+		}),
 		mdx(),
 	],
 	markdown: {

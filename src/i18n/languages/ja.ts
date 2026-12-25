@@ -428,4 +428,11 @@ export const ja: Translation = {
 	[Key.randomPosts]: "ランダムな投稿",
 	[Key.smartRecommend]: "スマート",
 	[Key.randomRecommend]: "ランダム",
+
+	// 漫画
+	[Key.comics]: "漫画",
+	[Key.comicsSubtitle]: "プライベートコレクション（パスワードが必要）",
+	[Key.comicsBack]: "漫画一覧に戻る",
+	[Key.comicsPageUnit]: "ページ",
+	[Key.comicsEmpty]: "まだ漫画がありません",
 };

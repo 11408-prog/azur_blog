@@ -2,7 +2,7 @@
 import { PhotoCard } from "@components/features/albums";
 import PasswordProtection from "@components/features/auth/PasswordProtection.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { encryptContent } from "@utils/crypto-utils";
+import { getContentEncryptor } from "@utils/crypto-utils";
 import { Icon } from "astro-icon/components";
 
 import { siteConfig, withBase } from "../../../config";
@@ -40,16 +40,25 @@ if (isEncrypted) {
 	const photoHtml = album.photos
 		.map((photo: Photo, index: number) => {
 			const href = getAlbumPhotoUrl(album.id, index);
-			const alt = String(photo.alt || photo.title || "").replaceAll('"', "&quot;");
+			const alt = String(photo.alt || photo.title || "").replaceAll(
+				'"',
+				"&quot;",
+			);
 			// 预设宽高比，避免图片加载时瀑布流跳动
-			const ratio = photo.width && photo.height ? photo.width + " / " + photo.height : "3 / 4";
-			const wh = photo.width && photo.height ? ` width="${photo.width}" height="${photo.height}"` : "";
+			const ratio =
+				photo.width && photo.height
+					? photo.width + " / " + photo.height
+					: "3 / 4";
+			const wh =
+				photo.width && photo.height
+					? ` width="${photo.width}" height="${photo.height}"`
+					: "";
 			const thumb = photo.thumbnail || photo.src;
 			return `<div class="gallery-masonry-item"><a href="${href}" class="block rounded-lg overflow-hidden"><img src="${thumb}" alt="${alt}"${wh} loading="lazy" decoding="async" style="aspect-ratio: ${ratio};" class="w-full rounded-lg" /></a></div>`;
 		})
 		.join("");
 	const wrappedHtml = `<div class="gallery-masonry">${photoHtml}</div>`;
-	encryptedPhotoData = encryptContent(wrappedHtml, String(album.password));
+	encryptedPhotoData = getContentEncryptor(String(album.password))(wrappedHtml);
 }
 ---
 

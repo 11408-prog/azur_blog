@@ -193,14 +193,19 @@ export const navBarConfig: NavBarConfig = {
 			icon: "material-symbols:person",
 		},
 
+		// 漫画板块（密码门，密码和提示复用相册统一配置）
+		{
+			name: "漫画",
+			url: withBase("/comics/"),
+			icon: "material-symbols:menu-book",
+		},
+
 		// 自定义一级下拉菜单示例：其他页面
 		{
 			name: "Others",
 			url: "#", // "#" 作为占位 URL，点击不会跳转
 			icon: "material-symbols:more-horiz",
-			children: [
-				LinkPreset.AITools,
-			],
+			children: [LinkPreset.AITools],
 		},
 	],
 };

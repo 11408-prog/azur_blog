@@ -1,0 +1,86 @@
+---
+import PasswordProtection from "@components/features/auth/PasswordProtection.astro";
+import { PageHeader } from "@components/features/page-header";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getContentEncryptor } from "@utils/crypto-utils";
+
+import { siteConfig, withBase } from "../../config";
+import { albumEncryptionConfig } from "../../config/albumConfig";
+import I18nKey from "../../i18n/i18nKey";
+import { i18n } from "../../i18n/translation";
+import { scanComics } from "../../utils/comic-scanner";
+
+if (!siteConfig.featurePages.comics) {
+	return Astro.redirect(withBase("/404/"));
+}
+
+const comics = await scanComics();
+const title = i18n(I18nKey.comics);
+const subtitle = i18n(I18nKey.comicsSubtitle);
+const pageUnit = i18n(I18nKey.comicsPageUnit);
+
+function escapeHtml(value: unknown): string {
+	return String(value ?? "")
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("'", "&#39;");
+}
+
+// 列表整体加密：解锁前源码里只有密文，看不到本子标题、封面路径和链接
+const cardsHtml = comics
+	.map((comic) => {
+		const href = withBase(`/comics/${encodeURIComponent(comic.id)}/`);
+		const titleHtml = escapeHtml(comic.title);
+		return `<a class="comic-card" href="${escapeHtml(href)}"><div class="comic-card-cover"><img src="${escapeHtml(comic.cover)}" alt="${titleHtml}" loading="lazy" decoding="async" /></div><div class="comic-card-meta"><h2 class="comic-card-title">${titleHtml}</h2><span class="comic-card-count">${comic.pages.length} ${escapeHtml(pageUnit)}</span></div></a>`;
+	})
+	.join("");
+
+const listHtml =
+	comics.length > 0
+		? `<div class="comics-grid">${cardsHtml}</div>`
+		: `<div class="comics-empty">${escapeHtml(i18n(I18nKey.comicsEmpty))}</div>`;
+
+// 密码与提示复用相册统一配置（src/config/albumConfig.ts）
+const password = albumEncryptionConfig.password;
+if (!password) {
+	console.warn(
+		"漫画板块没有配置密码（src/config/albumConfig.ts），本次不加密直接显示列表",
+	);
+}
+const isEncrypted = Boolean(password);
+const encryptedContent = password
+	? getContentEncryptor(password)(listHtml)
+	: "";
+---
+
+<MainGridLayout title={title} description={subtitle}>
+	<script>
+		import("../../scripts/right-sidebar-layout.js");
+		import { loadIconify } from "../../utils/icon-loader";
+
+		loadIconify().catch((error) => {
+			console.error("Failed to load Iconify:", error);
+		});
+	</script>
+
+	<div
+		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
+	>
+		<div class="card-base z-10 px-6 sm:px-9 py-6 relative w-full">
+			<PageHeader title={title} subtitle={subtitle} />
+			{
+				isEncrypted ? (
+					<PasswordProtection
+						encryptedContent={encryptedContent}
+						hint={albumEncryptionConfig.passwordHint}
+						sessionStorageKey="comics-password"
+					/>
+				) : (
+					<Fragment set:html={listHtml} />
+				)
+			}
+		</div>
+	</div>
+</MainGridLayout>

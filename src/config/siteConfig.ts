@@ -39,6 +39,7 @@ export const siteConfig: SiteConfig = {
 		skills: false, // 技能页面开关
 		timeline: false, // 时间线页面开关
 		albums: true, // 相册页面开关
+		comics: true, // 漫画页面开关（密码门）
 		devices: false, // 设备页面开关
 		aiTools: true, // AI 工具页面开关
 	},
@@ -209,8 +210,8 @@ export const siteConfig: SiteConfig = {
 	generateOgImages: false, // 启用生成OpenGraph图片功能,注意开启后要渲染很长时间，不建议本地调试的时候开启
 	favicon: [
 		{
-		src: "/favicon/favicon.png", // 改回原样
-		sizes: "64x64",
+			src: "/favicon/favicon.png", // 改回原样
+			sizes: "64x64",
 		},
 	],
 

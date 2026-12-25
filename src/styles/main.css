@@ -2,6 +2,8 @@
 
 /* 导入相册样式 */
 @import "./albums.css";
+/* 导入漫画板块样式 */
+@import "./comics.css";
 /* 导入追番页面样式 */
 @import "./anime.css";
 @import "./animation-enhancements.css";
