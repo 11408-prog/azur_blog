@@ -425,4 +425,11 @@ export const en: Translation = {
 	[Key.randomPosts]: "Random Posts",
 	[Key.smartRecommend]: "Smart",
 	[Key.randomRecommend]: "Random",
+
+	// Comics
+	[Key.comics]: "Comics",
+	[Key.comicsSubtitle]: "Private collection, password required",
+	[Key.comicsBack]: "Back to comics",
+	[Key.comicsPageUnit]: "pages",
+	[Key.comicsEmpty]: "No comics yet",
 };

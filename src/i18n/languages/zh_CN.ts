@@ -411,4 +411,11 @@ export const zh_CN: Translation = {
 	[Key.randomPosts]: "随机文章",
 	[Key.smartRecommend]: "智能推荐",
 	[Key.randomRecommend]: "随机推荐",
+
+	// 漫画板块
+	[Key.comics]: "漫画",
+	[Key.comicsSubtitle]: "私人收藏，需要密码查看",
+	[Key.comicsBack]: "返回漫画列表",
+	[Key.comicsPageUnit]: "页",
+	[Key.comicsEmpty]: "还没有漫画",
 };

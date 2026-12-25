@@ -8,26 +8,52 @@
  * 客户端解密对应 PasswordProtection.astro 里的内联脚本，
  * 常量同样取自 CRYPTO_CONSTANTS（页面里也是通过 define:vars 取的）。
  */
-import { CRYPTO_CONSTANTS, encryptContent } from "../src/utils/crypto-utils.ts";
+import {
+	CRYPTO_CONSTANTS,
+	encryptContent,
+	getContentEncryptor,
+} from "../src/utils/crypto-utils.ts";
 
 // === 客户端解密（复刻 PasswordProtection.astro inline script） ===
 async function clientDecrypt(encData, password) {
-	const { PBKDF2_ITERATIONS, SALT_LENGTH, IV_LENGTH, AUTH_TAG_LENGTH, VERIFY_PREFIX } = CRYPTO_CONSTANTS;
+	const {
+		PBKDF2_ITERATIONS,
+		SALT_LENGTH,
+		IV_LENGTH,
+		AUTH_TAG_LENGTH,
+		VERIFY_PREFIX,
+	} = CRYPTO_CONSTANTS;
 	const raw = Buffer.from(encData, "base64");
 	const salt = raw.subarray(0, SALT_LENGTH);
 	const iv = raw.subarray(SALT_LENGTH, SALT_LENGTH + IV_LENGTH);
-	const authTag = raw.subarray(SALT_LENGTH + IV_LENGTH, SALT_LENGTH + IV_LENGTH + AUTH_TAG_LENGTH);
+	const authTag = raw.subarray(
+		SALT_LENGTH + IV_LENGTH,
+		SALT_LENGTH + IV_LENGTH + AUTH_TAG_LENGTH,
+	);
 	const ciphertext = raw.subarray(SALT_LENGTH + IV_LENGTH + AUTH_TAG_LENGTH);
 
 	const combined = Buffer.concat([ciphertext, authTag]);
 
 	const enc = new TextEncoder();
-	const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+	const keyMaterial = await crypto.subtle.importKey(
+		"raw",
+		enc.encode(password),
+		"PBKDF2",
+		false,
+		["deriveKey"],
+	);
 	const aesKey = await crypto.subtle.deriveKey(
 		{ name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
-		keyMaterial, { name: "AES-GCM", length: 256 }, false, ["decrypt"],
+		keyMaterial,
+		{ name: "AES-GCM", length: 256 },
+		false,
+		["decrypt"],
 	);
-	const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, combined);
+	const decrypted = await crypto.subtle.decrypt(
+		{ name: "AES-GCM", iv },
+		aesKey,
+		combined,
+	);
 	const decoded = new TextDecoder().decode(decrypted);
 
 	if (!decoded.startsWith(VERIFY_PREFIX)) {
@@ -65,7 +91,10 @@ await test("encrypt and decrypt with correct password", async () => {
 	const encrypted = encryptContent(testHtml, testPassword);
 	assert(encrypted.length > 0, "ciphertext should not be empty");
 	const decrypted = await clientDecrypt(encrypted, testPassword);
-	assert(decrypted === testHtml, `decrypted content mismatch: got "${decrypted.slice(0, 30)}..."`);
+	assert(
+		decrypted === testHtml,
+		`decrypted content mismatch: got "${decrypted.slice(0, 30)}..."`,
+	);
 });
 
 await test("ciphertext is randomized for same inputs", () => {
@@ -143,8 +172,59 @@ await test("special HTML characters round-trip", async () => {
 	assert(decrypted === special, "special HTML mismatch");
 });
 
+await test("cached encryptor decrypts pages and never repeats an IV", async () => {
+	const encrypt = getContentEncryptor("batch-test-password");
+	const { SALT_LENGTH, IV_LENGTH } = CRYPTO_CONSTANTS;
+	const seenIv = new Set();
+	const seenSalt = new Set();
+	const pages = ["<p>page 1</p>", "<p>page 2</p>", "<p>页面 3</p>"];
+
+	for (const html of pages) {
+		const encrypted = encrypt(html);
+		const raw = Buffer.from(encrypted, "base64");
+		seenSalt.add(raw.subarray(0, SALT_LENGTH).toString("hex"));
+		seenIv.add(
+			raw.subarray(SALT_LENGTH, SALT_LENGTH + IV_LENGTH).toString("hex"),
+		);
+		const decrypted = await clientDecrypt(encrypted, "batch-test-password");
+		assert(decrypted === html, `cached decrypt mismatch for ${html}`);
+	}
+
+	assert(
+		seenSalt.size === 1,
+		"same password should reuse one salt in the process",
+	);
+	assert(seenIv.size === pages.length, "each page must use a fresh IV");
+	const repeatA = encrypt(pages[0]);
+	const repeatB = encrypt(pages[0]);
+	assert(
+		repeatA !== repeatB,
+		"same plaintext must still produce different ciphertext",
+	);
+
+	let threw = false;
+	try {
+		await clientDecrypt(encrypt("<p>secret</p>"), "wrong-password");
+	} catch {
+		threw = true;
+	}
+	assert(threw, "wrong password should fail for cached encryptor");
+});
+
+await test("cached encryptor is reused for the same password", () => {
+	const first = getContentEncryptor(testPassword);
+	const second = getContentEncryptor(testPassword);
+	assert(
+		first === second,
+		"same password should return the same cached encryptor",
+	);
+});
+
 await test("CRYPTO_CONSTANTS have required fields", () => {
-	assert(CRYPTO_CONSTANTS.PBKDF2_ITERATIONS >= 600000, "PBKDF2_ITERATIONS should be >= 600000");
+	assert(
+		CRYPTO_CONSTANTS.PBKDF2_ITERATIONS >= 600000,
+		"PBKDF2_ITERATIONS should be >= 600000",
+	);
 	assert(CRYPTO_CONSTANTS.SALT_LENGTH === 16, "SALT_LENGTH");
 	assert(CRYPTO_CONSTANTS.IV_LENGTH === 12, "IV_LENGTH");
 	assert(CRYPTO_CONSTANTS.AUTH_TAG_LENGTH === 16, "AUTH_TAG_LENGTH");

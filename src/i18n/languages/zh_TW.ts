@@ -413,4 +413,11 @@ export const zh_TW: Translation = {
 	[Key.randomPosts]: "隨機文章",
 	[Key.smartRecommend]: "智能推薦",
 	[Key.randomRecommend]: "隨機推薦",
+
+	// 漫畫板塊
+	[Key.comics]: "漫畫",
+	[Key.comicsSubtitle]: "私人收藏，需要密碼查看",
+	[Key.comicsBack]: "返回漫畫列表",
+	[Key.comicsPageUnit]: "頁",
+	[Key.comicsEmpty]: "還沒有漫畫",
 };

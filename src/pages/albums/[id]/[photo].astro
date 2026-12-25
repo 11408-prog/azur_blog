@@ -1,7 +1,7 @@
 ---
 import PasswordProtection from "@components/features/auth/PasswordProtection.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { encryptContent } from "@utils/crypto-utils";
+import { getContentEncryptor } from "@utils/crypto-utils";
 import { Icon } from "astro-icon/components";
 
 import { siteConfig, withBase } from "../../../config";
@@ -103,7 +103,10 @@ function renderPhotoDetail(): string {
 	// 同相册其他照片：确定性打乱后取 8 张（不再按相似度聚在一起，避免审美疲劳）
 	const related: number[] = [];
 	const candidates = album.photos
-		.map((p, i) => ({ index: i, key: stableHash(`${album.id}|${photoIndex}|${p.src}`) }))
+		.map((p, i) => ({
+			index: i,
+			key: stableHash(`${album.id}|${photoIndex}|${p.src}`),
+		}))
 		.filter((c) => c.index !== photoIndex)
 		.sort((a, b) => a.key - b.key);
 	for (const c of candidates) {
@@ -192,9 +195,7 @@ function renderPhotoDetail(): string {
 		return artworkHtml;
 	}
 
-	const cardsHtml = related
-		.map((i) => renderRelatedCard(album, i))
-		.join("");
+	const cardsHtml = related.map((i) => renderRelatedCard(album, i)).join("");
 	const relatedHtml = `<section class="mt-6">
   <div class="mb-3 flex items-center justify-between gap-3">
     <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">${escapeHtml(labels.related)}</h2>
@@ -209,7 +210,7 @@ function renderPhotoDetail(): string {
 const detailHtml = renderPhotoDetail();
 const isEncrypted = Boolean(album.password);
 const encryptedContent = album.password
-	? encryptContent(detailHtml, album.password)
+	? getContentEncryptor(album.password)(detailHtml)
 	: "";
 ---
 

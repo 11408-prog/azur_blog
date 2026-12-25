@@ -1,0 +1,10 @@
+Backed up files (relative to blog-v2):
+- 脚本/mjs/new-album.mjs
+- 脚本/使用说明.md
+
+Rollback:
+Copy the two files above from this backup directory back to their original paths.
+
+Change:
+- Parse Windows multi-file input by quoted tokens, preserving commas inside quoted paths.
+- Document support for quoted paths containing commas.
