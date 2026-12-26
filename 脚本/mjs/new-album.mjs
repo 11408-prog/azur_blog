@@ -25,11 +25,11 @@
  *   --encrypted    启用加密，使用 src/config/albumConfig.ts 的统一密码和提示词
  *   --password     单独覆盖本相册密码（注意：密码在公开仓库里是明文）；给了它就不再用统一密码
  *   --hint         单独覆盖本相册密码提示，仅在有 --password 时写入
- *   --cover        封面图：webp / jpg 的本地路径，可把文件直接拖进窗口；
- *                  会真复制到相册目录并命名 cover.webp / cover.jpg
+ *   --cover        封面图：webp / jpg / png 等本地图片，可把文件直接拖进窗口；
+ *                  webp/jpg 直接复制为 cover.webp/cover.jpg，png 等自动转成 cover.webp
  *   --photos       要放进相册的照片：本地图片文件或整个文件夹（可拖多个），
  *                  自动复制到相册目录；重名时内容相同复用，不同自动加 -2、-3……
- *                  不指定 --cover 时自动取第一张 webp/jpg 当封面
+ *                  不指定 --cover 时自动取第一张照片当封面（png 会转成 cover.webp）
  *   --file         直接指定 info.json 的完整路径（测试用）
  *   --force        目录已存在时允许覆盖 info.json 和封面
  *   --interactive, -i  强制交互式（双击 .bat 时自动带上）
@@ -44,9 +44,14 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 // 脚本在 <项目根>/脚本/ 下，项目根是上一级
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const ROOT = path.resolve(
+	path.dirname(fileURLToPath(import.meta.url)),
+	"..",
+	"..",
+);
 const ALBUMS_DIR = path.join(ROOT, "public", "images", "albums");
 
 const HELP = `新建一个相册，在 public/images/albums/<目录名>/ 下生成 info.json
@@ -69,10 +74,10 @@ const HELP = `新建一个相册，在 public/images/albums/<目录名>/ 下生�
   --encrypted         启用加密：使用 src/config/albumConfig.ts 的统一密码和提示词
   --password <密码>    单独覆盖本相册密码（明文写进公开仓库；给了它就不再用统一密码）
   --hint <提示>        单独覆盖密码提示，需配合 --password
-  --cover <图片路径>   封面图，webp/jpg 本地文件；会真复制到相册目录
-                       可从资源管理器把图片拖进窗口；不填时自动用第一张
-                       webp/jpg 照片当封面
-  --photos <路径,...>  照片：本地图片文件或整个文件夹（可拖多个，逗号分隔）；
+  --cover <图片路径>   封面图，webp/jpg/png 等本地文件；会复制进相册目录
+                       （png 等非 webp/jpg 自动转成 cover.webp）
+                       可从资源管理器把图片拖进窗口；不填时自动用第一张照片当封面
+  --photos <路径,...>  照片：本地图片文件或整个文件夹（可拖多个，逗号/空格/换行分隔）；
                        会复制进相册目录，重名内容相同复用、不同自动加 -2/-3
   --file <路径>        直接指定 info.json 完整路径（测试用）
   --force              目录/文件已存在时覆盖
@@ -201,8 +206,12 @@ const ALBUM_IMAGE_EXTENSIONS = new Set([
 	".tif",
 ]);
 
-// Windows 拖入多个文件时给出 `"a b.jpg" "c.jpg"`。必须先识别引号，
-// 不能先按逗号拆，否则 `"Sunset, Moonset.jpg"` 会被切成两半。
+// 支持三种粘贴方式：
+//   - Windows 拖入多个文件：`"a b.jpg" "c.jpg"`（成对引号，必须先识别）
+//   - 逗号 / 换行分隔：`a.jpg, b.jpg`
+//   - 资源管理器「复制文件地址」出来的空格分隔：`C:\x\a.png C:\x\b.png`
+// 未加引号时，空格只有「后面紧跟新路径」或「前面已经是完整存在的路径」才算分隔，
+// 否则当路径内部空格（如 `C:\my folder\a.png`），不会把单个带空格路径拆坏。
 // 引号只在一项的开头生效，文件名中间的撇号（如 Apollo 17's）不受影响。
 function splitImageItems(value) {
 	if (!value) return [];
@@ -212,6 +221,13 @@ function splitImageItems(value) {
 
 	const skipSeparators = () => {
 		while (index < text.length && /[\s,，]/.test(text[index])) index++;
+	};
+
+	const existsAsPath = (candidate) => {
+		const trimmed = candidate.trim().replace(/^["']|["']$/g, "");
+		if (!trimmed) return false;
+		if (fs.existsSync(trimmed)) return true;
+		return !path.isAbsolute(trimmed) && fs.existsSync(path.resolve(trimmed));
 	};
 
 	while (index < text.length) {
@@ -230,7 +246,20 @@ function splitImageItems(value) {
 		}
 
 		const start = index;
-		while (index < text.length && !/[,，]/.test(text[index])) index++;
+		while (index < text.length) {
+			const ch = text[index];
+			if (/[,，\r\n]/.test(ch)) break;
+			if (/\s/.test(ch)) {
+				const before = text.slice(start, index);
+				let look = index;
+				while (look < text.length && /[ \t]/.test(text[look])) look++;
+				const after = text.slice(look);
+				const nextStartsPath =
+					/^(?:[A-Za-z]:[\\/]|\\\\|\/|\.{1,2}[\\/]|["'])/.test(after);
+				if (nextStartsPath || existsAsPath(before)) break;
+			}
+			index++;
+		}
 		const item = text.slice(start, index).trim();
 		if (item) items.push(item);
 	}
@@ -302,8 +331,13 @@ function planAlbumPhotos(inputs, albumDir) {
 		}
 
 		const baseName = path.basename(abs);
-		if (baseName.toLowerCase() === "cover.jpg" || baseName.toLowerCase() === "cover.webp") {
-			console.log(`[跳过] ${abs} 是封面保留文件名，不作为照片导入；封面请用 --cover 指定`);
+		if (
+			baseName.toLowerCase() === "cover.jpg" ||
+			baseName.toLowerCase() === "cover.webp"
+		) {
+			console.log(
+				`[跳过] ${abs} 是封面保留文件名，不作为照片导入；封面请用 --cover 指定`,
+			);
 			return;
 		}
 		const ext = path.extname(abs).toLowerCase();
@@ -345,7 +379,9 @@ function planAlbumPhotos(inputs, albumDir) {
 					visit(full);
 					continue;
 				}
-				if (!ALBUM_IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+				if (
+					!ALBUM_IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())
+				) {
 					continue;
 				}
 				planFile(full);
@@ -357,7 +393,10 @@ function planAlbumPhotos(inputs, albumDir) {
 	};
 
 	for (const raw of inputs) {
-		const text = raw.trim().replace(/^["']|["']$/g, "").trim();
+		const text = raw
+			.trim()
+			.replace(/^["']|["']$/g, "")
+			.trim();
 		if (!text) continue;
 
 		if (/^(https?:)?\/\//i.test(text) || text.startsWith("data:")) {
@@ -367,15 +406,23 @@ function planAlbumPhotos(inputs, albumDir) {
 		let candidate = null;
 		if (fs.existsSync(text)) {
 			candidate = path.resolve(text);
-		} else if (!path.isAbsolute(text) && fs.existsSync(path.resolve(ROOT, text))) {
+		} else if (
+			!path.isAbsolute(text) &&
+			fs.existsSync(path.resolve(ROOT, text))
+		) {
 			candidate = path.resolve(ROOT, text);
-		} else if (!/[\\/]/.test(text) && fs.existsSync(path.join(albumDir, text))) {
+		} else if (
+			!/[\\/]/.test(text) &&
+			fs.existsSync(path.join(albumDir, text))
+		) {
 			// 只写文件名：当它是相册目录里已有的照片
 			candidate = path.join(albumDir, text);
 		}
 
 		if (!candidate) {
-			fail(`找不到照片文件或文件夹：${text}`);
+			fail(
+				`找不到照片文件或文件夹：${text}\n多个路径可用逗号、空格或换行分隔；路径本身带空格时请加双引号`,
+			);
 		}
 		if (candidate === albumDir) {
 			fail("不能把相册目录本身当照片导入，请指定图片文件或素材文件夹");
@@ -391,10 +438,12 @@ function planAlbumPhotos(inputs, albumDir) {
 }
 
 // 封面只认 cover.webp / cover.jpg（扫描器硬编码这两个名字）。
-// png/avif 等格式先转换，不能只改扩展名。
+// webp / jpg 直接复制；png、avif 等其他图片用 sharp 转成 cover.webp，不能只改扩展名。
 function normalizeCover(value) {
 	if (!value) return null;
-	let source = String(value).trim().replace(/^["']|["']$/g, "");
+	let source = String(value)
+		.trim()
+		.replace(/^["']|["']$/g, "");
 
 	if (!path.isAbsolute(source)) {
 		source = path.resolve(ROOT, source);
@@ -409,16 +458,21 @@ function normalizeCover(value) {
 
 	const ext = path.extname(source).toLowerCase();
 	let destName;
+	let convert = false;
 	if (ext === ".webp") destName = "cover.webp";
 	else if (ext === ".jpg" || ext === ".jpeg") destName = "cover.jpg";
-	else {
+	else if (ALBUM_IMAGE_EXTENSIONS.has(ext)) {
+		// png / avif / gif 等：转成 cover.webp
+		destName = "cover.webp";
+		convert = true;
+	} else {
 		fail(
-			`封面格式不支持：${ext}。扫描器只认 cover.webp / cover.jpg；` +
-				`请先用 sharp 或图片工具转成 webp/jpg，不要只改扩展名`,
+			`封面格式不支持：${ext || "(无扩展名)"}。` +
+				"请用 webp / jpg / png 等常见图片，脚本会把非 webp/jpg 自动转成 cover.webp",
 		);
 	}
 
-	return { source, destName };
+	return { source, destName, convert };
 }
 
 function buildInfo(album) {
@@ -483,7 +537,7 @@ async function main() {
 	let tags = splitList(options.tags);
 	let hidden = Boolean(options.hidden);
 	let encrypted = Boolean(options.encrypted);
-	let password = (options.password || "").trim();
+	const password = (options.password || "").trim();
 	let hint = (options.hint || "").trim();
 	let coverInput = (options.cover || "").trim();
 	let photoInputs = splitImageItems(options.photos || "");
@@ -494,8 +548,7 @@ async function main() {
 	const interactive =
 		!title &&
 		!options.dryRun &&
-		(options.interactive === true ||
-			(process.stdin.isTTY && !options.file));
+		(options.interactive === true || (process.stdin.isTTY && !options.file));
 
 	if (interactive) {
 		const rl = readline.createInterface({
@@ -565,15 +618,11 @@ async function main() {
 					dir = toDirName(dirAnswer);
 				}
 
-				description = (
-					await prompt("描述（回车跳过）: ")
-				).trim();
+				description = (await prompt("描述（回车跳过）: ")).trim();
 				const dateAnswer = (await prompt(`日期（回车 = ${date}）: `)).trim();
 				if (dateAnswer) date = normalizeDate(dateAnswer);
 				location = (await prompt("地点（回车跳过）: ")).trim();
-				tags = splitList(
-					await prompt("标签（多个用逗号分隔，回车跳过）: "),
-				);
+				tags = splitList(await prompt("标签（多个用逗号分隔，回车跳过）: "));
 
 				const hiddenAnswer = (await prompt("隐藏相册？（y/N）: ")).trim();
 				hidden = /^y(es)?$/i.test(hiddenAnswer);
@@ -585,14 +634,14 @@ async function main() {
 
 				photoInputs = splitImageItems(
 					await prompt(
-						"照片（可直接拖入图片或文件夹，会自动复制进相册；多个用逗号分隔，回车跳过）: ",
+						"照片（可直接拖入图片或文件夹，会自动复制进相册；多个可用逗号、空格或换行分隔，回车跳过）: ",
 					),
 				);
 
 				const coverHint =
 					photoInputs.length > 0
-						? "封面图（webp/jpg，可拖入文件；回车 = 用第一张 webp/jpg 照片当封面）: "
-						: "封面图（webp/jpg，可拖入文件；回车跳过）: ";
+						? "封面图（webp/jpg/png 等，可拖入文件；回车 = 用第一张照片当封面）: "
+						: "封面图（webp/jpg/png 等，可拖入文件；回车跳过）: ";
 				coverInput = (await prompt(coverHint)).trim();
 			}
 		} finally {
@@ -622,7 +671,9 @@ async function main() {
 		// 显式给了单相册密码时，以单相册密码为准，忽略 --encrypted
 		encrypted = false;
 	} else if (hint) {
-		console.log("[提示] 填了密码提示但没有 --password，hint 不会写入 info.json\n");
+		console.log(
+			"[提示] 填了密码提示但没有 --password，hint 不会写入 info.json\n",
+		);
 		hint = "";
 	}
 
@@ -638,7 +689,7 @@ async function main() {
 	if (existed && !options.force) {
 		fail(
 			`info.json 已存在：${path.relative(ROOT, targetFile)}\n` +
-				`想覆盖就加 --force；想用别的目录名就加 --dir`,
+				"想覆盖就加 --force；想用别的目录名就加 --dir",
 		);
 	}
 
@@ -652,11 +703,14 @@ async function main() {
 	];
 	const photoCopies = photoPlan.copies;
 
-	// 没指定封面时，自动从将要导入的照片里挑第一张 webp/jpg 当封面
+	// 没指定封面时，自动从将要导入的照片里挑一张当封面（优先 webp/jpg，没有就用第一张，
+	// 非 webp/jpg 会在写入时自动转成 cover.webp）
 	let coverSourceInput = coverInput;
 	let coverAuto = false;
 	if (!coverSourceInput && photoItems.length > 0) {
-		const candidate = photoItems.find((item) => /\.(webp|jpe?g)$/i.test(item.file));
+		const candidate =
+			photoItems.find((item) => /\.(webp|jpe?g)$/i.test(item.file)) ??
+			photoItems[0];
 		if (candidate) {
 			coverSourceInput = candidate.file;
 			coverAuto = true;
@@ -664,7 +718,17 @@ async function main() {
 	}
 	const coverPlan = normalizeCover(coverSourceInput);
 
-	const album = { title, hidden, description, date, location, tags, encrypted, password, hint };
+	const album = {
+		title,
+		hidden,
+		description,
+		date,
+		location,
+		tags,
+		encrypted,
+		password,
+		hint,
+	};
 	const content = buildInfo(album);
 	const coverTarget = coverPlan
 		? path.join(albumDir, coverPlan.destName)
@@ -676,12 +740,15 @@ async function main() {
 	if (coverPlan) {
 		console.log(
 			`封面：${coverPlan.source}\n    → ${path.relative(ROOT, coverTarget)}` +
-				(coverAuto ? "（未指定 --cover，自动取第一张 webp/jpg 照片）" : "") +
+				(coverPlan.convert ? "（将转换为 cover.webp）" : "") +
+				(coverAuto ? "（未指定 --cover，自动取第一张照片当封面）" : "") +
 				(coverExisted ? "（已存在，--force 会覆盖）" : "") +
 				"\n",
 		);
-	} else if (!fs.existsSync(path.join(albumDir, "cover.webp")) &&
-		!fs.existsSync(path.join(albumDir, "cover.jpg"))) {
+	} else if (
+		!fs.existsSync(path.join(albumDir, "cover.webp")) &&
+		!fs.existsSync(path.join(albumDir, "cover.jpg"))
+	) {
 		console.log(
 			"[注意] 还没有封面。没有 cover.webp / cover.jpg 的相册会被扫描器跳过，线上不显示。\n" +
 				"       稍后把封面放进目录，或用 --cover 指定。\n",
@@ -722,7 +789,20 @@ async function main() {
 			if (coverExisted) {
 				coverBackup = fs.readFileSync(coverTarget);
 			}
-			fs.copyFileSync(coverPlan.source, coverTarget);
+			if (coverPlan.convert) {
+				await sharp(coverPlan.source)
+					.rotate()
+					.resize({
+						width: 1200,
+						height: 1200,
+						fit: "inside",
+						withoutEnlargement: true,
+					})
+					.webp({ quality: 86 })
+					.toFile(coverTarget);
+			} else {
+				fs.copyFileSync(coverPlan.source, coverTarget);
+			}
 		}
 
 		for (const copy of photoCopies) {
@@ -770,7 +850,9 @@ async function main() {
 	console.log(`[ok] 已创建：${path.relative(ROOT, targetFile)}`);
 	console.log("[ok] JSON 校验通过");
 	if (photoCopies.length > 0) {
-		console.log(`[ok] 已复制 ${photoCopies.length} 张照片到 ${path.relative(ROOT, albumDir)}`);
+		console.log(
+			`[ok] 已复制 ${photoCopies.length} 张照片到 ${path.relative(ROOT, albumDir)}`,
+		);
 	}
 	if (password) {
 		console.log(
@@ -789,7 +871,9 @@ async function main() {
 			? `  照片已在 ${path.relative(ROOT, albumDir)}（共 ${photoItems.length} 张）`
 			: `  把照片放进 ${path.relative(ROOT, albumDir)}`,
 	);
-	console.log("  pnpm dev                        本地预览（或双击 脚本\\start-site.bat）");
+	console.log(
+		"  pnpm dev                        本地预览（或双击 脚本\\start-site.bat）",
+	);
 	console.log("  脚本\\deploy.bat                 发布上线\n");
 }
 
