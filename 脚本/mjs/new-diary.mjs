@@ -13,7 +13,7 @@
  *   node 脚本/mjs/new-diary.mjs "..." --dry-run           # 只打印要插入的内容，不写文件
  *
  * 支持的参数：
- *   --images   图片，多个用逗号分隔。只写文件名按已有站内图片处理；
+ *   --images   图片，多个用逗号 / 空格 / 换行分隔。只写文件名按已有站内图片处理；
  *              拖入的本地图片/文件夹会自动复制到 public/images/diary/
  *              （重名时内容相同复用，不同则自动加 -2、-3……），
  *              日记里只写 /images/diary/xxx，原素材以后移动也不影响
@@ -33,12 +33,24 @@ import readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 // 脚本在 <项目根>/脚本/ 下，项目根是上一级
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const ROOT = path.resolve(
+	path.dirname(fileURLToPath(import.meta.url)),
+	"..",
+	"..",
+);
 const DIARY_FILE = path.join(ROOT, "src", "data", "diary.ts");
 const IMAGE_DIR = path.join(ROOT, "public", "images", "diary");
 // 站内图片相对路径（写进 diary.ts 的形式）和实际存放目录
 const IMAGE_PREFIX = "/images/diary/";
-const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"]);
+const IMAGE_EXTENSIONS = new Set([
+	".jpg",
+	".jpeg",
+	".png",
+	".webp",
+	".gif",
+	".avif",
+	".bmp",
+]);
 
 const HELP = `新建一条日记，自动写进 src/data/diary.ts
 
@@ -178,7 +190,9 @@ function buildEntry(entry) {
 function insertEntry(source, block) {
 	const arrayStart = source.indexOf("const diaryData: DiaryItem[]");
 	if (arrayStart === -1) {
-		fail("在文件里找不到 `const diaryData: DiaryItem[]`，diary.ts 结构可能被改过");
+		fail(
+			"在文件里找不到 `const diaryData: DiaryItem[]`，diary.ts 结构可能被改过",
+		);
 	}
 
 	const arrayEnd = source.indexOf("\n];", arrayStart);
@@ -203,25 +217,63 @@ function collectIds(source) {
 	return ids;
 }
 
-// 解析用户给的图片输入。拖入多个文件时 Windows 会给出 `"a b.jpg" "c.jpg"`，
-// 因此除了逗号，也按成对引号拆分；单独一个没引号但带空格的路径仍当成一个整体。
+// 解析用户给的图片输入：
+//   - Windows 拖入多个文件会给出 `"a b.jpg" "c.jpg"`（成对引号，必须先识别）
+//   - 逗号 / 换行分隔；资源管理器「复制文件地址」出来的空格分隔也支持
+//   - 未加引号时，空格只有「后面紧跟新路径」或「前面已经是完整存在的路径」
+//     才算分隔，否则当路径内部空格，避免把 `C:\my folder\a.png` 拆坏
 function splitImageItems(value) {
 	if (!value) return [];
+	const text = String(value);
 	const items = [];
-	for (const part of value.split(/[,，]/)) {
-		const trimmed = part.trim();
-		if (!trimmed) continue;
-		const quoted = [...trimmed.matchAll(/"([^"]+)"|'([^']+)'/g)].map(
-			(match) => match[1] ?? match[2],
-		);
-		const leftover = trimmed.replace(/"[^"]+"|'[^']+'|\s+/g, "");
-		if (quoted.length > 1 && leftover === "") {
-			items.push(...quoted);
-		} else {
-			items.push(trimmed.replace(/^["']|["']$/g, "").trim());
+	let index = 0;
+
+	const skipSeparators = () => {
+		while (index < text.length && /[\s,，]/.test(text[index])) index++;
+	};
+
+	const existsAsPath = (candidate) => {
+		const trimmed = candidate.trim().replace(/^["']|["']$/g, "");
+		if (!trimmed) return false;
+		if (fs.existsSync(trimmed)) return true;
+		return !path.isAbsolute(trimmed) && fs.existsSync(path.resolve(trimmed));
+	};
+
+	while (index < text.length) {
+		skipSeparators();
+		if (index >= text.length) break;
+
+		const quote = text[index];
+		if (quote === '"' || quote === "'") {
+			index++;
+			const start = index;
+			while (index < text.length && text[index] !== quote) index++;
+			const item = text.slice(start, index).trim();
+			if (item) items.push(item);
+			if (index < text.length) index++;
+			continue;
 		}
+
+		const start = index;
+		while (index < text.length) {
+			const ch = text[index];
+			if (/[,，\r\n]/.test(ch)) break;
+			if (/\s/.test(ch)) {
+				const before = text.slice(start, index);
+				let look = index;
+				while (look < text.length && /[ \t]/.test(text[look])) look++;
+				const after = text.slice(look);
+				const nextStartsPath =
+					/^(?:[A-Za-z]:[\\/]|\\\\|\/|\.{1,2}[\\/]|["'])/.test(after);
+				if (nextStartsPath || existsAsPath(before)) break;
+			}
+			index++;
+		}
+		const item = text.slice(start, index).trim();
+		if (item) items.push(item);
 	}
-	return items.filter(Boolean);
+
+	return items;
 }
 
 function sanitizeImageName(file) {
@@ -331,7 +383,11 @@ function planImages(inputs) {
 	const planDirectory = (dir) => {
 		const files = fs
 			.readdirSync(dir, { withFileTypes: true })
-			.filter((entry) => entry.isFile() && IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase()))
+			.filter(
+				(entry) =>
+					entry.isFile() &&
+					IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase()),
+			)
 			.map((entry) => path.join(dir, entry.name))
 			.sort((a, b) => a.localeCompare(b, "zh-CN"));
 		if (files.length === 0) fail(`这个文件夹里没有支持的图片：${dir}`);
@@ -339,7 +395,10 @@ function planImages(inputs) {
 	};
 
 	for (const raw of inputs) {
-		const text = raw.trim().replace(/^["']|["']$/g, "").trim();
+		const text = raw
+			.trim()
+			.replace(/^["']|["']$/g, "")
+			.trim();
 		if (!text) continue;
 
 		if (/^https?:\/\//i.test(text) || text.startsWith("data:")) {
@@ -471,7 +530,7 @@ async function main() {
 	let tags = splitList(options.tags);
 	let location = options.location || "";
 	let mood = options.mood || "";
-	let date = options.date;
+	const date = options.date;
 
 	// 只有"没给内容"时才进入交互；给了内容就走非交互，避免脚本在终端里卡住。
 	// 双击 .bat 启动时 TTY 判断不一定可靠，所以 .bat 会显式带上 --interactive。
@@ -521,12 +580,10 @@ async function main() {
 			if (content) {
 				imageInputs = splitImageItems(
 					await prompt(
-						"图片（可直接拖入文件或文件夹，会自动复制到站内；多个用逗号分隔，回车跳过）: ",
+						"图片（可直接拖入文件或文件夹，会自动复制到站内；多个可用逗号、空格或换行分隔，回车跳过）: ",
 					),
 				);
-				tags = splitList(
-					await prompt("标签（多个用逗号分隔，回车跳过）: "),
-				);
+				tags = splitList(await prompt("标签（多个用逗号分隔，回车跳过）: "));
 				location = (await prompt("地点（回车跳过）: ")).trim();
 				mood = (await prompt("心情（回车跳过）: ")).trim();
 			}
@@ -559,10 +616,7 @@ async function main() {
 		mood,
 	};
 
-	checkImages(
-		images,
-		new Set(copies.map((copy) => IMAGE_PREFIX + copy.name)),
-	);
+	checkImages(images, new Set(copies.map((copy) => IMAGE_PREFIX + copy.name)));
 
 	const block = buildEntry(entry);
 	const updated = insertEntry(source, block);
@@ -582,7 +636,9 @@ async function main() {
 	}
 
 	if (options.dryRun) {
-		console.log("[dry-run] 没有写文件，也没有复制图片。去掉 --dry-run 才会真正执行。\n");
+		console.log(
+			"[dry-run] 没有写文件，也没有复制图片。去掉 --dry-run 才会真正执行。\n",
+		);
 		return;
 	}
 
@@ -596,7 +652,9 @@ async function main() {
 		}
 	} catch (error) {
 		rollbackFiles(copiedFiles, targetFile, source);
-		fail(`复制图片失败，已回滚：${error instanceof Error ? error.message : String(error)}`);
+		fail(
+			`复制图片失败，已回滚：${error instanceof Error ? error.message : String(error)}`,
+		);
 	}
 
 	fs.writeFileSync(targetFile, updated, "utf8");
@@ -606,13 +664,17 @@ async function main() {
 		fail("写入后语法检查失败，已回滚，diary.ts 和复制的图片都保持原样");
 	}
 
-	console.log(`[ok] 已写入第 ${nextId} 条日记：${path.relative(ROOT, targetFile)}`);
+	console.log(
+		`[ok] 已写入第 ${nextId} 条日记：${path.relative(ROOT, targetFile)}`,
+	);
 	console.log("[ok] 语法检查通过");
 	if (copies.length > 0) {
 		console.log(`[ok] 已复制 ${copies.length} 张图片到 public/images/diary/`);
 	}
 	console.log("\n下一步：");
-	console.log("  pnpm build                      本地构建（或双击 脚本\\start-site.bat）");
+	console.log(
+		"  pnpm build                      本地构建（或双击 脚本\\start-site.bat）",
+	);
 	console.log("  脚本\\deploy.bat                 发布上线\n");
 }
 
