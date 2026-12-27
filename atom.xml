@@ -5,7 +5,149 @@
   <link href="https://11408-prog.github.io/" rel="alternate" type="text/html"/>
   <link href="https://11408-prog.github.io/atom.xml" rel="self" type="application/atom+xml"/>
   <id>https://11408-prog.github.io/</id>
-  <updated>2026-12-17T00:00:00.000Z</updated>
+  <updated>2026-12-26T00:00:00.000Z</updated>
+  <entry>
+    <title>大数据技术原理与应用笔记</title>
+    <link href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/" rel="alternate" type="text/html"/>
+    <id>https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/</id>
+    <published>2026-12-26T00:00:00.000Z</published>
+    <updated>2026-12-26T00:00:00.000Z</updated>
+    <summary></summary>
+    <content type="html"><![CDATA[<section class="markdown-section"><h1 id="第一章-大数据概述">第一章 大数据概述<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E7%AC%AC%E4%B8%80%E7%AB%A0-%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%A6%82%E8%BF%B0"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h1><section class="markdown-section"><h2 id="数据要素三条性质">数据要素三条性质<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%95%B0%E6%8D%AE%E8%A6%81%E7%B4%A0%E4%B8%89%E6%9D%A1%E6%80%A7%E8%B4%A8"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>非竞争性</p>
+</li>
+<li>
+<p>规模报酬递增</p>
+</li>
+<li>
+<p>强外部性</p>
+</li>
+</ul></section><section class="markdown-section"><h2 id="5v">5V<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#5v"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>Volume 巨量性</li>
+<li>Variety 多样性</li>
+<li>Velocity 即时性（速度快）</li>
+<li>Value 价值性（单位价值密度低、整体价值高）</li>
+<li>Veracity 真实性（质量参差、噪声与虚假混杂）</li>
+</ul></section><section class="markdown-section"><h2 id="发展三阶段">发展三阶段<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%8F%91%E5%B1%95%E4%B8%89%E9%98%B6%E6%AE%B5"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>技术驱动器 解决存不下，算不动</p>
+</li>
+<li>
+<p>应用驱动器 解决用不上、用不好</p>
+</li>
+<li>
+<p>要素驱动期 解决值多少，怎么流通</p>
+</li>
+</ul></section></section>
+<section class="markdown-section"><h1 id="分布式储存1hdfs">分布式储存(1)HDFS<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%88%86%E5%B8%83%E5%BC%8F%E5%82%A8%E5%AD%981hdfs"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h1><section class="markdown-section"><h2 id="储存三要素">储存三要素<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%82%A8%E5%AD%98%E4%B8%89%E8%A6%81%E7%B4%A0"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>装得下</p>
+</li>
+<li>
+<p>坏不了</p>
+</li>
+<li>
+<p>扫得动</p>
+</li>
+</ul></section><section class="markdown-section"><h2 id="六条设计目标">六条设计目标<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%85%AD%E6%9D%A1%E8%AE%BE%E8%AE%A1%E7%9B%AE%E6%A0%87"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>可靠性</p>
+</li>
+<li>
+<p>可拓展性</p>
+</li>
+<li>
+<p>性能</p>
+</li>
+<li>
+<p>透明性</p>
+</li>
+<li>
+<p>数据一致性</p>
+</li>
+<li>
+<p>可管理性</p>
+</li>
+</ul></section><section class="markdown-section"><h2 id="hadoop">Hadoop<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#hadoop"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>HDFS（储存） + MapReduce（计算）</p></section><section class="markdown-section"><h2 id="架构">架构<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%9E%B6%E6%9E%84"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>NameNode  存元数据</p>
+</li>
+<li>
+<p>DataNode 存真实数据块</p>
+</li>
+<li>
+<p>Client 库/API/Shell，先问 NN 拿块位置，再直接连 DN 读写</p>
+</li>
+</ul></section><section class="markdown-section"><h2 id="块">块<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%9D%97"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>默认128MiB(可配置)</p><p>远大于普通文件系统，目的是最小化寻址开销</p><p>好处：支持大规模文件储存、简化系统设计、适合数据备份。</p><p>同一文件内块大小统一，块大小由不同副本因子决定</p></section><section class="markdown-section"><h2 id="元数据">元数据<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%85%83%E6%95%B0%E6%8D%AE"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>FsImage：持久化文件系统命名空间、文件→块的对应关系、副本数量；不持久化块副本当前位于哪些 DataNode</p>
+</li>
+<li>
+<p>EditsLog / edits_inprogress：运行期间所有写操作实时记录到 edits_inprogress</p>
+</li>
+<li>
+<p>块位置：DataNode 通过块报告上报，NN 据此重建并更新位置映射</p>
+</li>
+</ul></section><section class="markdown-section"><h2 id="元数据生命周期">元数据生命周期<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%85%83%E6%95%B0%E6%8D%AE%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>a. 启动：NN 加载最新 FsImage 到内存，重放其后的所有 EditsLog；
+b. 运行：写操作实时记录到 edits_inprogress；
+c. Checkpoint 触发：达到条件后，edits_inprogress 固化为确定的 edits_… 文件，同时新建 edits_inprogress；
+d. 合并：SNN 下载 FsImage 和固化的 edits 文件；
+e. 生成与回传：SNN 合并生成新 FsImage，传回 NN；
+f. 替换：NN 用新 FsImage 替换旧的，旧 edits 可清理；
+g. 循环：等待下次触发。</p><ul>
+<li>使 HDFS 暂时无法对外提供写操作的环节：NN 重启加载 FsImage + 重放长 EditsLog 期间处于安全模式，只读不可写（所以需要 SNN 缩短重启时间）。</li>
+</ul></section><section class="markdown-section"><h2 id="计算">计算<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E8%AE%A1%E7%AE%97"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>块数 = ⌈文件大小 / 128 MiB⌉；块副本数 = 块数 × 副本因子；物理占用 = 块数 × 128 MiB × 副本因子（忽略元数据，按块计）</li>
+</ul></section><section class="markdown-section"><h2 id="易错点">易错点<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%98%93%E9%94%99%E7%82%B9"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>HDFS 适合一次写入多次读取、批处理、顺序扫描；不适合随机写/低延迟小文件。</li>
+</ul></section></section>
+<section class="markdown-section"><h1 id="分布式储存2hbase">分布式储存（2）HBase<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%88%86%E5%B8%83%E5%BC%8F%E5%82%A8%E5%AD%982hbase"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h1><section class="markdown-section"><h2 id="定位">定位<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%AE%9A%E4%BD%8D"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>HBase构建在 HDFS 之上，数据全部存储在 HDFS 中;ZooKeeper 提供协同服务；面向列族/稀疏宽表的 NoSQL，支持按 RowKey 的随机实时读写。HDFS 解决吞吐，HBase 解决随机访问。</p></section><section class="markdown-section"><h2 id="为什么需要hbase">为什么需要HBase<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81hbase"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>原地随机更新</p>
+</li>
+<li>
+<p>按建点查</p>
+</li>
+<li>
+<p>稀疏宽表</p>
+</li>
+</ul></section><section class="markdown-section"><h2 id="hbase-不适合复杂多表关联查询非-rowkey-条件查询需全表扫描速度无法保证实时">HBase 不适合复杂多表关联查询；非 RowKey 条件查询需全表扫描，速度无法保证实时。<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#hbase-%E4%B8%8D%E9%80%82%E5%90%88%E5%A4%8D%E6%9D%82%E5%A4%9A%E8%A1%A8%E5%85%B3%E8%81%94%E6%9F%A5%E8%AF%A2%E9%9D%9E-rowkey-%E6%9D%A1%E4%BB%B6%E6%9F%A5%E8%AF%A2%E9%9C%80%E5%85%A8%E8%A1%A8%E6%89%AB%E6%8F%8F%E9%80%9F%E5%BA%A6%E6%97%A0%E6%B3%95%E4%BF%9D%E8%AF%81%E5%AE%9E%E6%97%B6"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>非 RowKey 条件查询：是指在以 RowKey（行键）为唯一排序和索引依据的数据库（如 HBase）中，查询条件不包含 RowKey，而是基于其他普通列的值进行过滤的查询方式</p></section><section class="markdown-section"><h2 id="数据模型">数据模型<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>稀疏、多维、排序的映射表；索引是 行键 + 列族 + 列限定符 + 时间戳</p></section><section class="markdown-section"><h2 id="lsm树">LSM树<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#lsm%E6%A0%91"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>核心思想：把随机写转化为顺序写</p><section class="markdown-section"><h3 id="写路径">写路径<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%86%99%E8%B7%AF%E5%BE%84"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h3><p>顺序追加 WAL → 写内存 MemStore → 达阈值整体顺序 flush 成只读 StoreFile → 后台异步 Compaction。避免磁盘随机寻道。</p></section></section><section class="markdown-section"><h2 id="易错点-1">易错点<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%98%93%E9%94%99%E7%82%B9-1"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>HBase 单元格本质是字节数组，不携带明确数据类型，不能直接做数值运算</p>
+</li>
+<li>
+<p>写路径：定位 RegionServer → 追加 HLog/WAL → 写 MemStore → 达阈值刷成 StoreFile → 后台 Compaction</p>
+</li>
+</ul><p>之所以先追加HLog再写MemStore是因为要先保证数据可恢复</p><ul>
+<li>
+<p>WAL 负责故障恢复；LSM 树主要由 MemStore 与分层 StoreFile 组织，把随机写转为顺序写</p>
+</li>
+<li>
+<p>RowKey 变长并不等于写入会分散</p>
+</li>
+<li>
+<p>HBase 是 Google BigTable 的<strong>开源</strong>实现；其数据全部存储在<strong>HDFS</strong>中</p>
+</li>
+<li>
+<p>HBase 中确定一个单元格需要”四维坐标”，即［<strong>行键</strong>，列族，列限定符，<strong>时间戳</strong>］</p>
+</li>
+<li>
+<p>一个 Region 由一个或多个 Store 组成，每个 Store 对应一个<strong>列族</strong>；MemStore 达到阈值后刷写到 HDFS，形成一个或多个<strong>StoreFile</strong></p>
+</li>
+<li>
+<p>写操作必须先追加到<strong>WAL</strong>完成持久化，之后才写入内存中的<strong>MemStore</strong></p>
+</li>
+<li>
+<p>自 0.96 起 Region 定位改为两层结构，去掉了-ROOT-表，原 .META. 更名为<strong>目标Region</strong></p>
+</li>
+<li>
+<p>Region 分裂的阈值由<strong>hbase.hregion.max.filesize</strong>参数控制；建表时用 <strong>SPLITS</strong> 指定切分点，即可实现预分区。</p>
+</li>
+</ul></section></section>]]></content>
+    <author><name>灰色幽灵</name></author>
+    <category term="学习"/>
+  </entry>
   <entry>
     <title>图像爬虫制作留档</title>
     <link href="https://11408-prog.github.io/azur_blog/posts/qt/%E5%9B%BE%E5%83%8F%E7%88%AC%E8%99%AB%E5%88%B6%E4%BD%9C%E7%95%99%E6%A1%A3/" rel="alternate" type="text/html"/>
