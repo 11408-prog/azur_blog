@@ -167,7 +167,7 @@ export const siteConfig: SiteConfig = {
 
 		homeText: {
 			enable: true,
-			title: "灰色幽灵の博客", // 沿用旧站站点副标题（旧站值末尾另有一个 "-"，此处已去掉）
+			title: "灰色幽灵の网站", // 沿用旧站站点副标题（旧站值末尾另有一个 "-"，此处已去掉；2026-12-28 由「博客」改为「网站」）
 			switchable: true,
 
 			// 台词取自旧站 source/js/welcome_animation.js（碧蓝航线「企业」号舰娘台词，灰色幽灵为其绰号）
@@ -179,7 +179,7 @@ export const siteConfig: SiteConfig = {
 				"我会继续战斗下去，为了碧蓝色的自由意志——", // 原第 66 行
 			],
 			typewriter: {
-				enable: true, // 启用副标题打字机效果
+				enable: false, // 启用副标题打字机效果；默认不开启，访客可在设置面板打开
 
 				speed: 100, // 打字速度（毫秒）
 				deleteSpeed: 50, // 删除速度（毫秒）

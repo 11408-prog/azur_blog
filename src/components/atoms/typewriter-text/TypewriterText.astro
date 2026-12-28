@@ -35,6 +35,7 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
 		private currentIndex = 0;
 		private isDeleting = false;
 		private timeoutId: number | null = null;
+		private enabled = false;
 
 		constructor(element: HTMLElement) {
 			this.element = element;
@@ -52,26 +53,40 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
 			this.deleteSpeed = parseInt(element.dataset.deleteSpeed || "50");
 			this.pauseTime = parseInt(element.dataset.pauseTime || "2000");
 
-			// 如果有多条文本且未启用打字机效果，随机显示一条
-			if (this.texts.length > 1 && !this.isTypewriterEnabled()) {
-				this.showRandomText();
-			} else {
-				this.start();
-			}
-		}
-
-		private isTypewriterEnabled(): boolean {
-			// 检查是否有打字机相关的数据属性
-			return (
-				this.element.dataset.speed !== undefined ||
-				this.element.dataset.deleteSpeed !== undefined ||
-				this.element.dataset.pauseTime !== undefined
+			// 是否开跑由 html 上的 data-banner-typewriter-enabled 决定
+			// （默认值来自 siteConfig.typewriter.enable，访客可在设置面板切换）
+			this.setEnabled(
+				document.documentElement.getAttribute(
+					"data-banner-typewriter-enabled",
+				) !== "false",
 			);
 		}
 
-		private showRandomText() {
-			const randomIndex = Math.floor(Math.random() * this.texts.length);
-			this.element.textContent = this.texts[randomIndex];
+		public setEnabled(enabled: boolean) {
+			this.enabled = enabled;
+			this.clearTimer();
+			if (!enabled) {
+				// 关掉动画时只静态显示第一条，交给 CSS 控制显隐
+				this.resetState();
+				this.element.textContent = this.texts[0] || "";
+				return;
+			}
+			this.resetState();
+			this.start();
+		}
+
+		private resetState() {
+			this.currentIndex = 0;
+			this.currentTextIndex = 0;
+			this.isDeleting = false;
+			this.element.textContent = "";
+		}
+
+		private clearTimer() {
+			if (this.timeoutId !== null) {
+				clearTimeout(this.timeoutId);
+				this.timeoutId = null;
+			}
 		}
 
 		private start() {
@@ -86,6 +101,7 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
 		}
 
 		private type() {
+			if (!this.enabled) return;
 			const currentText = this.getCurrentText();
 
 			if (this.isDeleting) {
@@ -141,25 +157,40 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
 		}
 
 		public destroy() {
-			if (this.timeoutId) {
-				clearTimeout(this.timeoutId);
-			}
+			this.enabled = false;
+			this.clearTimer();
 		}
 	}
 
-	// 初始化所有打字机效果
-	document.addEventListener("DOMContentLoaded", () => {
+	const instances = new WeakMap<HTMLElement, TypewriterEffect>();
+
+	const initTypewriters = () => {
 		const typewriterElements = document.querySelectorAll(".typewriter");
 		typewriterElements.forEach((element) => {
-			new TypewriterEffect(element as HTMLElement);
+			const el = element as HTMLElement;
+			const existing = instances.get(el);
+			if (existing) {
+				existing.destroy();
+			}
+			instances.set(el, new TypewriterEffect(el));
 		});
-	});
+	};
+
+	// 初始化所有打字机效果
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initTypewriters);
+	} else {
+		initTypewriters();
+	}
 
 	// 支持页面切换时重新初始化
-	document.addEventListener("swup:contentReplaced", () => {
-		const typewriterElements = document.querySelectorAll(".typewriter");
-		typewriterElements.forEach((element) => {
-			new TypewriterEffect(element as HTMLElement);
+	document.addEventListener("swup:contentReplaced", initTypewriters);
+
+	// 设置面板切换打字机效果时即时启用/停用
+	window.addEventListener("banner-typewriter-toggle", (event) => {
+		const detail = (event as CustomEvent<{ enabled: boolean }>).detail;
+		document.querySelectorAll(".typewriter").forEach((element) => {
+			instances.get(element as HTMLElement)?.setEnabled(detail?.enabled ?? false);
 		});
 	});
 </script>

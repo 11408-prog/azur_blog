@@ -386,13 +386,18 @@ export function setBannerTitleEnabled(enabled: boolean): void {
 // ─── Banner Typewriter (subtitle) ───────────────────────────
 
 export function getDefaultBannerTypewriterEnabled(): boolean {
-	return siteConfig.banner?.homeText?.enable ?? true;
+	return (
+		(siteConfig.banner?.homeText?.enable ?? true) &&
+		(siteConfig.banner?.homeText?.typewriter?.enable ?? false)
+	);
 }
 
 export function getStoredBannerTypewriterEnabled(): boolean {
-	if (!getDefaultBannerTypewriterEnabled()) return false;
+	if (!(siteConfig.banner?.homeText?.enable ?? true)) return false;
 	const stored = localStorage.getItem("bannerTypewriterEnabled");
-	return stored !== null ? stored === "true" : true;
+	return stored !== null
+		? stored === "true"
+		: getDefaultBannerTypewriterEnabled();
 }
 
 export function setBannerTypewriterEnabled(enabled: boolean): void {

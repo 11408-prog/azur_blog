@@ -8,7 +8,7 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 Before changing this repo, read `文档/13-给AI协作者.md`, then the document that matches your task (index: `文档/README.md`).
 When you change source code, configuration or a workflow, update the matching document in `文档/` in the same change.
-Do not run builds, previews, deployments or bulk deletions on the user's behalf; ask them to run these in their own terminal.
+Do not run deployments, bulk deletions, album format conversions, or previews on the user's behalf; ask them to run these in their own terminal. After code changes, try the preview build as described in `文档/13-给AI协作者.md` (unless the user says not to); if the sandbox blocks it, tell the user to run `脚本/start-site.bat` themselves.
 
 ## 1. Think Before Coding
 

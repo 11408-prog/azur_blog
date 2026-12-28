@@ -320,9 +320,13 @@ const {
 				document.documentElement.removeAttribute("data-banner-title-enabled");
 			}
 		}
-		// 同步 banner 打字机效果状态：配置 enable 优先，其次 localStorage
+		// 同步 banner 打字机效果状态：localStorage 优先，否则用配置默认值
 		if (!bannerTypewriterEnabled) {
-			document.documentElement.setAttribute("data-banner-typewriter-enabled", "false");
+			var _twStored = localStorage.getItem("bannerTypewriterEnabled");
+			document.documentElement.setAttribute(
+				"data-banner-typewriter-enabled",
+				_twStored !== null ? _twStored : "false",
+			);
 		} else {
 			var _twStored = localStorage.getItem("bannerTypewriterEnabled");
 			if (_twStored !== null) {
