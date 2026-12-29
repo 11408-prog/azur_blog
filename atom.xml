@@ -128,7 +128,11 @@ g. 循环：等待下次触发。</p><ul>
 <li>
 <p>可伸缩性：HBase 原生水平扩展强，适合海量稀疏数据；RDBMS 在复杂事务、多表关联上更强，水平扩展通常更复杂</p>
 </li>
-</ul></section><section class="markdown-section"><h2 id="regionserver-宕机后的恢复链路">RegionServer 宕机后的恢复链路<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#regionserver-%E5%AE%95%E6%9C%BA%E5%90%8E%E7%9A%84%E6%81%A2%E5%A4%8D%E9%93%BE%E8%B7%AF"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>ZooKeeper感知故障 -&gt; Master接管故障管理 -&gt; <strong>读取并切分HLog</strong> -&gt; 重新分配Region -&gt; 重放WAL到MemStore并Flush -&gt; 更新元数据并上线</p></section><section class="markdown-section"><h2 id="加盐">加盐<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%8A%A0%E7%9B%90"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>在原来的 RowKey 前面，额外拼一个由哈希算出来的固定前缀，把原本连续集中的数据人为分散到多个前缀区间里</p><p>目的是让数据分布更均匀</p></section><section class="markdown-section"><h2 id="分裂时父-region-的数据文件并不真正拆分只在新-region-中创建引用文件">分裂时父 Region 的数据文件并不真正拆分、只在新 Region 中创建引用文件<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%88%86%E8%A3%82%E6%97%B6%E7%88%B6-region-%E7%9A%84%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6%E5%B9%B6%E4%B8%8D%E7%9C%9F%E6%AD%A3%E6%8B%86%E5%88%86%E5%8F%AA%E5%9C%A8%E6%96%B0-region-%E4%B8%AD%E5%88%9B%E5%BB%BA%E5%BC%95%E7%94%A8%E6%96%87%E4%BB%B6"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>逻辑上拆了 Region，物理上先“引用共享”，没有马上复制数据</p></section><section class="markdown-section"><h2 id="易错点-1">易错点<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%98%93%E9%94%99%E7%82%B9-1"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+</ul></section><section class="markdown-section"><h2 id="regionserver-宕机后的恢复链路">RegionServer 宕机后的恢复链路<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#regionserver-%E5%AE%95%E6%9C%BA%E5%90%8E%E7%9A%84%E6%81%A2%E5%A4%8D%E9%93%BE%E8%B7%AF"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>ZooKeeper感知故障 -&gt; Master接管故障管理 -&gt; <strong>读取并切分HLog</strong> -&gt; 重新分配Region -&gt; 重放WAL到MemStore并Flush -&gt; 更新元数据并上线</p></section><section class="markdown-section"><h2 id="加盐">加盐<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%8A%A0%E7%9B%90"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>在原来的 RowKey 前面，额外拼一个由哈希算出来的固定前缀，把原本连续集中的数据人为分散到多个前缀区间里</p><p>目的是让数据分布更均匀</p></section><section class="markdown-section"><h2 id="分裂时父-region-的数据文件并不真正拆分只在新-region-中创建引用文件">分裂时父 Region 的数据文件并不真正拆分、只在新 Region 中创建引用文件<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E5%88%86%E8%A3%82%E6%97%B6%E7%88%B6-region-%E7%9A%84%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6%E5%B9%B6%E4%B8%8D%E7%9C%9F%E6%AD%A3%E6%8B%86%E5%88%86%E5%8F%AA%E5%9C%A8%E6%96%B0-region-%E4%B8%AD%E5%88%9B%E5%BB%BA%E5%BC%95%E7%94%A8%E6%96%87%E4%BB%B6"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>逻辑上拆了 Region，物理上先“引用共享”，没有马上复制数据</p></section><section class="markdown-section"><h2 id="storefile-不是-memstore-的分区">StoreFile 不是 MemStore 的分区<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#storefile-%E4%B8%8D%E6%98%AF-memstore-%E7%9A%84%E5%88%86%E5%8C%BA"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><p>它们不是“整体和分区”的关系，而是同一个 Store 里“内存形态”和“磁盘形态”的关系</p><p>Table
+└── Region（表按 RowKey 范围切分的分区）
+└── Store（每个列族一个 Store）
+├── MemStore（内存中的写缓冲、有序结构）
+└── StoreFile / HFile（磁盘上的不可变数据文件，可以有多个）</p></section><section class="markdown-section"><h2 id="易错点-1">易错点<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%98%93%E9%94%99%E7%82%B9-1"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
 <li>
 <p>HBase 单元格本质是字节数组，不携带明确数据类型，不能直接做数值运算</p>
 </li>
@@ -167,7 +171,35 @@ g. 循环：等待下次触发。</p><ul>
 <p>分裂阈值通常按 Region/StoreFile 大小触发，不是“总数据量每满 10 GB 就分裂一次”</p>
 </li>
 </ul></section></section>
-<section class="markdown-section"><h1 id="第四章-数据采集与接入日志采集kafka核心">第四章 数据采集与接入（日志采集·Kafka核心）<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E4%B8%8E%E6%8E%A5%E5%85%A5%E6%97%A5%E5%BF%97%E9%87%87%E9%9B%86kafka%E6%A0%B8%E5%BF%83"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h1></section>]]></content>
+<section class="markdown-section"><h1 id="第四章-数据采集与接入日志采集kafka核心">第四章 数据采集与接入（日志采集·Kafka核心）<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E4%B8%8E%E6%8E%A5%E5%85%A5%E6%97%A5%E5%BF%97%E9%87%87%E9%9B%86kafka%E6%A0%B8%E5%BF%83"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h1><section class="markdown-section"><h2 id="易错点-2">易错点<a class="anchor" href="https://11408-prog.github.io/azur_blog/posts/%E4%B8%80%E4%BA%9B%E8%AF%BE%E7%A8%8B%E7%9A%84%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86%E4%B8%8E%E5%BA%94%E7%94%A8%E7%AC%94%E8%AE%B0/#%E6%98%93%E9%94%99%E7%82%B9-2"><span class="anchor-icon" data-pagefind-ignore>#</span></a></h2><ul>
+<li>
+<p>本因子 3 不等于可容忍 2 台同时故障且绝不丢数据，还取决于 ISR、acks 等</p>
+</li>
+<li>
+<p>采集端只应做搬运与轻解析，不应做 UV/PV 聚合这类重计算；传输带宽不足应通过压缩、批量传输、断点续传等解决，而不是在采集端先聚合</p>
+</li>
+<li>
+<p>Kafka 消息不是消费后立即删除，而是按保留策略保留，可回放供实时/离线使用</p>
+</li>
+<li>
+<p>采集层的三条铁律中，“必须可回放”落地为数据先落到<strong>Kafka</strong>（消息队列）；“必须支持背压”指下游变慢时采集端应当<strong>降低采集速率，待下游恢复后继续上传</strong>，而不是继续全速采集</p>
+</li>
+<li>
+<p>Flume 采用<strong>Source → Channel → Sink</strong>三段式结构，其 Channel 可落盘，进程重启不丢数据；Filebeat 采用 Input→Queue→Output 结构，通过<strong>注册表</strong>记录已读取的文件位置</p>
+</li>
+<li>
+<p>Kafka 因磁盘限制不可能永久保留数据，其删除旧数据的两种策略分别是基于<strong>时间</strong>、基于<strong>日志大小</strong>；删除与消息是否已被消费无关</p>
+</li>
+<li>
+<p>Offset 是分区内的<strong>递增</strong>序号，而不是消息在数据文件中的实际存储位置；每个（消费组，Topic，分区）对应的位移被持久化在内部 Topic<strong>_consumer_offsets</strong>中</p>
+</li>
+<li>
+<p>消息的 Key 有两个作用：一是作为<strong>分区选择</strong>的一部分（分区数与分区器不变时，相同 Key 进入同一分区），二是作为<strong>消息</strong>的唯一标识</p>
+</li>
+<li>
+<p>生产者以<strong>Push</strong>模式把消息发送到 Broker，消费者以<strong>Pull</strong>模式从 Broker 获取消息；后者便于消费者按自身处理能力控制速率，可批量消费也可逐条消费</p>
+</li>
+</ul></section></section>]]></content>
     <author><name>灰色幽灵</name></author>
     <category term="学习"/>
   </entry>
