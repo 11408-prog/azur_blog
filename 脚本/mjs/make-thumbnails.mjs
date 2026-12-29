@@ -149,6 +149,30 @@ function planAlbum(albumDir, albumName) {
 		jobs.push({ albumName, src, dest });
 	}
 
+	// 相册列表卡片用的封面也出一张缩略图（cover.webp/jpg → thumbs/cover.webp），
+	// 否则列表页会直接加载原封面（个别 1.4MB），手机首屏很慢。
+	for (const coverName of ["cover.webp", "cover.jpg"]) {
+		const coverSrc = path.join(albumDir, coverName);
+		if (!fs.existsSync(coverSrc)) continue;
+		const thumbName = "cover.webp";
+		// 不覆盖照片缩略图同名的情况（正常照片不会叫 cover.webp，isCover 已排除）
+		if (!wantedThumbs.has(thumbName)) {
+			wantedThumbs.add(thumbName);
+			const dest = path.join(thumbsDir, thumbName);
+			let skip = false;
+			if (!options.force && fs.existsSync(dest)) {
+				const outStat = fs.statSync(dest);
+				const srcStat = fs.statSync(coverSrc);
+				if (outStat.size > 0 && outStat.mtimeMs >= srcStat.mtimeMs) {
+					upToDate++;
+					skip = true;
+				}
+			}
+			if (!skip) jobs.push({ albumName, src: coverSrc, dest });
+		}
+		break; // cover.webp 优先，存在的那个就是扫描器用的封面
+	}
+
 	const stale = [];
 	if (fs.existsSync(thumbsDir)) {
 		for (const name of fs.readdirSync(thumbsDir)) {

@@ -35,7 +35,7 @@ for (const tag of album.tags || []) {
 		{
 			album.cover ? (
 				<img
-					src={album.cover}
+					src={album.coverThumb || album.cover}
 					alt={album.title}
 					class="w-full h-full object-cover pointer-events-none transition-transform duration-500 group-hover:scale-105"
 					loading="lazy"

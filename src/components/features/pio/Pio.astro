@@ -156,6 +156,10 @@ const isRight = config.position === "right";
 				);
 			}
 
+			function isMobileViewport() {
+				return window.innerWidth <= PIO_MOBILE_BREAKPOINT;
+			}
+
 			function ensureFrameSrc() {
 				if (!currentEl) return;
 				if (!currentEl.getAttribute("src")) {
@@ -194,7 +198,8 @@ const isRight = config.position === "right";
 
 			function applyPetPosition() {
 				if (!currentEl) return;
-				if (!petPos) {
+				// 移动端不恢复桌面端拖出来的坐标，固定默认角落，避免缩小后停在不合适的位置
+				if (!petPos || isMobileViewport()) {
 					resetPetPosition();
 					return;
 				}
@@ -328,6 +333,7 @@ const isRight = config.position === "right";
 				const draggable =
 					enabled &&
 					!blocked &&
+					!isMobileViewport() &&
 					petLoaded &&
 					currentEl.dataset.type === "psd" &&
 					getStoredPioDraggable();
@@ -508,3 +514,13 @@ const isRight = config.position === "right";
 		win.__mizukiPioController.update(el, config, hiddenOnMobile);
 	}
 </script>
+
+<style>
+	/* 手机竖屏空间有限：PSD 看板娘缩到 120px，其余尺寸由 psd-pet.html 的 ResizeObserver 重算画布 */
+	@media (width < 768px) {
+		#l2d-iframe[data-type="psd"] {
+			width: 120px !important;
+			height: 120px !important;
+		}
+	}
+</style>

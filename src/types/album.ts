@@ -17,6 +17,8 @@ export interface AlbumGroup {
 	title: string;
 	description?: string;
 	cover: string;
+	/** 列表卡片用的小封面（thumbs/ 里存在时才给；列表页优先用它省流量） */
+	coverThumb?: string;
 	date: string;
 	location?: string;
 	tags?: string[];

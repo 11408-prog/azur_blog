@@ -55,6 +55,7 @@ export class FancyboxHandler {
 			document.querySelector(FANCYBOX_SELECTORS.imageGrids) !== null ||
 			document.querySelector(FANCYBOX_SELECTORS.photoDetail) !== null ||
 			document.querySelector(FANCYBOX_SELECTORS.albumLinks) !== null ||
+			document.querySelector(FANCYBOX_SELECTORS.comicImages) !== null ||
 			document.querySelector(FANCYBOX_SELECTORS.singleFancybox) !== null
 		);
 	}
@@ -105,6 +106,13 @@ export class FancyboxHandler {
 		);
 		this.boundSelectors.push(FANCYBOX_SELECTORS.photoDetail);
 
+		// 漫画阅读页的灯箱：极简 UI，只留页码和关闭，不显示缩略图和一堆旋转/缩放按钮
+		this.Fancybox.bind(
+			FANCYBOX_SELECTORS.comicImages,
+			this.createComicConfig(commonConfig),
+		);
+		this.boundSelectors.push(FANCYBOX_SELECTORS.comicImages);
+
 		// 绑定单独的 fancybox 图片
 		this.Fancybox.bind(FANCYBOX_SELECTORS.singleFancybox, commonConfig);
 		this.boundSelectors.push(FANCYBOX_SELECTORS.singleFancybox);
@@ -142,6 +150,35 @@ export class FancyboxHandler {
 						middle: [],
 						right: ["close"],
 					},
+				},
+			},
+		};
+	}
+
+	/**
+	 * 漫画阅读页灯箱配置：
+	 * 手机上默认那一排缩放/旋转/翻转按钮会换成两行浮层盖住图片，缩略图条也占掉底部，
+	 * 所以只保留左下角页码和右上角关闭（移动端 дополнительные стрелки 由 CSS 隐藏，靠滑动翻页）。
+	 */
+	private createComicConfig(commonConfig: FancyboxConfig): FancyboxConfig {
+		const carouselConfig = commonConfig.Carousel ?? {};
+
+		return {
+			...commonConfig,
+			mainClass: "comic-lightbox-container",
+			Carousel: {
+				...carouselConfig,
+				infinite: false,
+				Thumbs: false,
+				Toolbar: {
+					display: {
+						left: ["counter"],
+						middle: [],
+						right: ["close"],
+					},
+				},
+				Zoomable: {
+					Panzoom: { maxScale: 4, minScale: 1 },
 				},
 			},
 		};

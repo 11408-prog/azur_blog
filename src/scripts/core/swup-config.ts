@@ -224,7 +224,10 @@ export const FANCYBOX_SELECTORS = {
 	// 照片详情页的“放大查看”灯箱（无内部缩放，点画面任意处即可关闭）
 	photoDetail: ".photo-detail-lightbox",
 
+	// 漫画阅读页：独立配置，极简工具条（只留页码和关闭）、不显示缩略图
+	comicImages: ".comic-page",
+
 	// 单独的 fancybox 图片
 	singleFancybox:
-		"[data-fancybox]:not(.moment-images a):not(.image-grid [data-fancybox]):not(.photo-detail-lightbox)",
+		"[data-fancybox]:not(.moment-images a):not(.image-grid [data-fancybox]):not(.photo-detail-lightbox):not(.comic-page)",
 } as const;

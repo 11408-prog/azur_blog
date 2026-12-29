@@ -19,6 +19,7 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -217,8 +218,14 @@ async function main() {
 			if (s.pic) {
 				try {
 					const cbuf = await download(s.pic, 30000);
+					// 封面只显示在 32~64px 的小圆/小方框里，压到 160px 足够 Retina，
+					// 体积从 60~110KB 降到 5KB 左右（首开歌单时不用一次拉上千 KB）
+					const smallCover = await sharp(cbuf)
+						.resize(160, 160, { fit: "cover" })
+						.jpeg({ quality: 80 })
+						.toBuffer();
 					const cfile = `cover/${s.hash}.jpg`;
-					fs.writeFileSync(path.join(MUSIC_DIR, cfile), cbuf);
+					fs.writeFileSync(path.join(MUSIC_DIR, cfile), smallCover);
 					cover = `/music/${cfile}`;
 				} catch (e) {
 					console.warn(`  封面失败（忽略）: ${s.title} — ${e.message}`);

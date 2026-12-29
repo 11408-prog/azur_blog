@@ -17,23 +17,26 @@ const { playlist, currentIndex, isPlaying, show, onClose, onPlaySong }: Props =
 </script>
 
 <AccordionDrawer {show} class="playlist-drawer">
-	<div class="playlist-shell">
-		<div
-			class="playlist-content"
-			role="listbox"
-			aria-label="Playlist"
-			aria-multiselectable="false"
-		>
-			{#each playlist as song, index}
-				<TrackListItem
-					{song}
-					isCurrent={index === currentIndex}
-					{isPlaying}
-					onclick={() => onPlaySong(index)}
-				/>
-			{/each}
+	<!-- 折叠时不要渲染列表：否则 42 首歌的封面图会在首屏一起被浏览器预加载 -->
+	{#if show}
+		<div class="playlist-shell">
+			<div
+				class="playlist-content"
+				role="listbox"
+				aria-label="Playlist"
+				aria-multiselectable="false"
+			>
+				{#each playlist as song, index}
+					<TrackListItem
+						{song}
+						isCurrent={index === currentIndex}
+						{isPlaying}
+						onclick={() => onPlaySong(index)}
+					/>
+				{/each}
+			</div>
 		</div>
-	</div>
+	{/if}
 </AccordionDrawer>
 
 <style>

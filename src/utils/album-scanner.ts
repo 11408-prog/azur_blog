@@ -189,12 +189,29 @@ async function processAlbumFolder(
 		);
 	}
 
+	// 列表卡片用小封面：优先 thumbs/cover.webp（cover.webp/jpg 的缩略图）；
+	// info.cover 指向某张照片时直接用该照片的 thumbnail。没有就回退原封面。
+	let coverThumb: string | undefined;
+	if (!isExternalMode) {
+		const coverFileName = cover.slice(cover.lastIndexOf("/") + 1);
+		if (/^cover\.(webp|jpg)$/i.test(coverFileName)) {
+			if (fs.existsSync(path.join(folderPath, "thumbs", "cover.webp"))) {
+				coverThumb = withBase(
+					`/images/albums/${folderName}/thumbs/cover.webp`,
+				);
+			}
+		} else {
+			coverThumb = photos.find((photo) => photo.src === cover)?.thumbnail;
+		}
+	}
+
 	// 构建相册对象
 	return {
 		id: folderName,
 		title: info.title || folderName,
 		description: info.description || "",
 		cover,
+		coverThumb,
 		date: info.date || new Date().toISOString().split("T")[0],
 		location: info.location || "",
 		tags: info.tags || [],

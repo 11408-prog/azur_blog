@@ -109,6 +109,13 @@
   }
 }
 
+/* 漫画灯箱：手机端隐藏左右悬浮箭头（靠左右滑动翻页），避免压住漫画文字 */
+@media (width < 768px) {
+  .fancybox__container.comic-lightbox-container .is-arrow {
+    display: none;
+  }
+}
+
 @media (width < 480px) {
   .fancybox__button {
     width: 32px;
