@@ -24,17 +24,6 @@
   --breakpoint-xl: 1920px;
 }
 
-/* 移动端改用系统字体：主字体 519KB + Loli 317KB 对手机首屏太重（且无法预加载前就省流量）。
- * 桌面端仍走自定义字体；这里直接覆盖 --font-sans 后，浏览器不会再去下载两套自定义字体。 */
-@media (width < 768px) {
-  :root {
-    --font-sans:
-      ui-sans-serif, system-ui, -apple-system, "PingFang SC",
-      "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Noto Sans CJK SC",
-      sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
-  }
-}
-
 /* 确保平滑滚动，并稳定滚动条宽度以避免布局左右抖动 */
 html {
   scroll-behavior: smooth;

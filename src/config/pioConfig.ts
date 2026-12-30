@@ -11,7 +11,7 @@ export const pioConfig: PioConfig = {
 	width: 280, // 默认宽度
 	height: 250, // 默认高度
 	mode: "draggable", // 默认为可拖拽模式
-	hiddenOnMobile: false, // 移动端也显示（<=768px 时 iframe 自动缩到 120px，且不启用拖拽层以免挡住点击/滚动）
+	hiddenOnMobile: false, // 移动端也显示（<=768px 时 iframe 缩到 160px，可拖动；桌面端用 psdWidth）
 	hideAboutMenu: false, // 隐藏内置 About 菜单按钮
 	dialog: {
 		welcome: "Welcome to Mizuki Website!", // 欢迎词
