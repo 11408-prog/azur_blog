@@ -8,12 +8,15 @@ import type { AlbumCardProps } from "./types";
 const { album } = Astro.props as AlbumCardProps;
 
 // Split namespaced tags into per-dimension data attributes for grouped filtering.
+// Plain tags without a dimension prefix (e.g. "太空") only show as chips, they take no part in filtering.
+const TAG_WITH_DIMENSION = /^([a-z]+):(.+)$/;
 const tagDimensions = new Map<string, string>();
 for (const tag of album.tags || []) {
-	const at = tag.indexOf(":");
-	if (at < 1) continue;
-	const dimension = tag.slice(0, at);
-	const value = tag.slice(at + 1);
+	const match = TAG_WITH_DIMENSION.exec(tag);
+	if (!match) continue;
+	const dimension = match[1];
+	const value = match[2];
+	if (!value) continue;
 	const current = tagDimensions.get(dimension);
 	tagDimensions.set(dimension, current ? `${current},${value}` : value);
 }
@@ -124,7 +127,7 @@ for (const tag of album.tags || []) {
 					<div class="flex flex-wrap gap-1 mt-2">
 						{album.tags.slice(0, 4).map((tag: string) => (
 							<span class="text-[0.6rem] px-1.5 py-0.5 rounded bg-white/20 text-white/90 backdrop-blur-sm">
-								{tag}
+								{tag.replace(/^[a-z]+:/, "")}
 							</span>
 						))}
 					</div>

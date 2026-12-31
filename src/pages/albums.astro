@@ -18,20 +18,24 @@ const albumsData = await scanAlbums();
 
 // Tags are namespaced as "dimension:value" (e.g. ip:碧蓝航线, medium:3D).
 // Build one filter group per dimension so visitors can combine them.
+// Plain tags without a dimension prefix (e.g. "太空") only show on the card, they don't get a filter group.
 const DIMENSION_LABELS: Record<string, string> = {
-	ip: "作品",
+	ip: "主键",
 	medium: "形式",
 	char: "角色",
 	rating: "尺度",
 };
 
+const TAG_WITH_DIMENSION = /^([a-z]+):(.+)$/;
+
 const tagGroups = new Map<string, Map<string, number>>();
 for (const album of albumsData) {
 	for (const tag of album.tags || []) {
-		const at = tag.indexOf(":");
-		if (at < 1) continue;
-		const dimension = tag.slice(0, at);
-		const value = tag.slice(at + 1);
+		const match = TAG_WITH_DIMENSION.exec(tag);
+		if (!match) continue;
+		const dimension = match[1];
+		const value = match[2];
+		if (!value) continue;
 		if (!tagGroups.has(dimension)) tagGroups.set(dimension, new Map());
 		const values = tagGroups.get(dimension)!;
 		values.set(value, (values.get(value) ?? 0) + 1);
@@ -40,8 +44,10 @@ for (const album of albumsData) {
 
 const sortDimension = (a: string, b: string) => {
 	const order = ["ip", "medium", "rating", "char"];
-	return (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) -
-		(order.indexOf(b) === -1 ? 99 : order.indexOf(b));
+	return (
+		(order.indexOf(a) === -1 ? 99 : order.indexOf(a)) -
+		(order.indexOf(b) === -1 ? 99 : order.indexOf(b))
+	);
 };
 
 const filterGroups = [...tagGroups.entries()]

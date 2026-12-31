@@ -11,7 +11,7 @@
  *
  * 用法（在项目根目录执行）：
  *   node 脚本/mjs/new-album.mjs                                  交互式，一项一项问
- *   node 脚本/mjs/new-album.mjs "我的旅行" --tags 旅行,风景 --cover D:\pic\cover.webp
+ *   node 脚本/mjs/new-album.mjs "我的旅行" --tags "ip:旅行,medium:2D" --cover D:\pic\cover.webp
  *   node 脚本/mjs/new-album.mjs "标题" --dry-run                  只打印，不写文件
  *
  * 支持的参数：
@@ -20,7 +20,7 @@
  *   --description  描述
  *   --date         日期 YYYY-MM-DD，默认今天
  *   --location     地点
- *   --tags         标签，多个用逗号分隔（中英文逗号都认）
+ *   --tags         标签，多个用逗号分隔（中英文逗号都认）；推荐 `维度:值`（ip: / medium: / char: / rating:），不带前缀的普通标签会归到「标签」筛选组
  *   --hidden       隐藏相册（构建期跳过，列表和详情页都不生成）
  *   --encrypted    启用加密，使用 src/config/albumConfig.ts 的统一密码和提示词
  *   --password     单独覆盖本相册密码（注意：密码在公开仓库里是明文）；给了它就不再用统一密码
@@ -69,7 +69,7 @@ const HELP = `新建一个相册，在 public/images/albums/<目录名>/ 下生�
   --description <描述> 相册描述
   --date <日期>        YYYY-MM-DD，默认今天
   --location <地点>    拍摄地点
-  --tags <标签1,标签2> 标签，中英文逗号都认
+  --tags <标签1,标签2> 标签，中英文逗号都认；推荐 "维度:值"（ip:/medium:/char:/rating:），普通标签会归到「标签」筛选组
   --hidden            隐藏相册：构建期跳过，不生成页面
   --encrypted         启用加密：使用 src/config/albumConfig.ts 的统一密码和提示词
   --password <密码>    单独覆盖本相册密码（明文写进公开仓库；给了它就不再用统一密码）
@@ -622,7 +622,11 @@ async function main() {
 				const dateAnswer = (await prompt(`日期（回车 = ${date}）: `)).trim();
 				if (dateAnswer) date = normalizeDate(dateAnswer);
 				location = (await prompt("地点（回车跳过）: ")).trim();
-				tags = splitList(await prompt("标签（多个用逗号分隔，回车跳过）: "));
+				tags = splitList(
+					await prompt(
+						"标签（推荐 维度:值 如 ip:碧蓝航线,medium:2D；多个用逗号分隔，回车跳过）: ",
+					),
+				);
 
 				const hiddenAnswer = (await prompt("隐藏相册？（y/N）: ")).trim();
 				hidden = /^y(es)?$/i.test(hiddenAnswer);

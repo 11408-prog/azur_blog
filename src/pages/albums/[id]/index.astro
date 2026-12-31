@@ -141,7 +141,7 @@ if (isEncrypted) {
 							<div class="flex flex-wrap gap-1.5 mt-2.5">
 								{album.tags.map((tag: string) => (
 									<span class="text-xs px-2 py-0.5 rounded bg-white/20 text-white/90 backdrop-blur-sm">
-										{tag}
+										{tag.replace(/^[a-z]+:/, "")}
 									</span>
 								))}
 							</div>
