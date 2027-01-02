@@ -163,6 +163,20 @@ const diaryData: DiaryItem[] = [
 		date: "2026-12-30T12:31:25Z",
 		tags: ["生活", "恋爱"],
 	},
+	{
+		id: 23,
+		content: "新的一年，要加油",
+		date: "2027-01-02T05:09:13Z",
+		tags: ["生活"],
+	},
+	{
+		id: 24,
+		content: "有这么好的女孩子当女朋友，感觉很幸福啊",
+		date: "2027-01-02T05:11:54Z",
+		images: ["/images/diary/6f0ed2438506987e3e03c8df02764255.jpg", "/images/diary/3889c4fe686822d45e870b0099b87d40.jpg"],
+		tags: ["生活", "恋爱"],
+		mood: "开心",
+	},
 ];
 
 // 获取日记列表（按时间倒序）
