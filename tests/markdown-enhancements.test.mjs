@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import katex from "katex";
 import "katex/dist/contrib/mhchem.mjs";
@@ -300,14 +302,22 @@ describe("Markdown AST enhancements", () => {
 				},
 			],
 		};
-		await remarkWikiLink()(tree, {
-			path: fileURLToPath(
-				new URL(
-					"../src/content/posts/content-pipeline-fixture.mdx",
-					import.meta.url,
-				),
-			),
-		});
+		const fixtureRoot = await mkdtemp(path.join(tmpdir(), "azur-wiki-"));
+		try {
+			const guideDir = path.join(fixtureRoot, "guide");
+			await mkdir(guideDir, { recursive: true });
+			await writeFile(
+				path.join(guideDir, "index.md"),
+				"---\ntitle: Guide\nimage: cover.webp\ndescription: Fixture guide\n---\nBody\n",
+				"utf8",
+			);
+			await writeFile(path.join(guideDir, "cover.webp"), "fixture");
+			await remarkWikiLink({ postsDir: fixtureRoot })(tree, {
+				path: path.join(fixtureRoot, "content-pipeline-fixture.mdx"),
+			});
+		} finally {
+			await rm(fixtureRoot, { recursive: true, force: true });
+		}
 		assert.equal(tree.children[0].data.hName, "a");
 		assert.match(tree.children[0].data.hProperties.class, /card-wiki-link/);
 		assert.equal(tree.children[0].children[0].data.hName, "span");

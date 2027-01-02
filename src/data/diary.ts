@@ -177,6 +177,12 @@ const diaryData: DiaryItem[] = [
 		tags: ["生活", "恋爱"],
 		mood: "开心",
 	},
+	{
+		id: 25,
+		content: "希望包裹完好无损",
+		date: "2027-01-02T06:43:08Z",
+		tags: ["生活"],
+	},
 ];
 
 // 获取日记列表（按时间倒序）

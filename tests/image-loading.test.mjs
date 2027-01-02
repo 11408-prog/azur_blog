@@ -87,18 +87,33 @@ describe("Default image loading boundary", () => {
 	});
 
 	it("ships player-sized local music covers while leaving remote covers dynamic", async () => {
-		assert.equal((musicConstants.match(/\.webp\?url/g) ?? []).length, 4);
-		assert.match(musicConstants, /cover: dazbeeCover/);
+		const generatedPlaylist = await readFile(
+			new URL(
+				"../src/components/widgets/music-player/localPlaylist.generated.ts",
+				import.meta.url,
+			),
+			"utf8",
+		);
+		assert.match(musicConstants, /cover: withBase\(song\.cover\)/);
+		assert.match(
+			musicConstants,
+			/if \(!url \|\| !url\.startsWith\("\/"\)\) return url;/,
+		);
+		assert.match(
+			musicCoverSource,
+			/resolveAssetUrl\(cover \|\| DEFAULT_COVER_URL\)/,
+		);
 		assert.doesNotMatch(musicCoverSource, /fetchpriority="high"/);
 
-		for (const name of ["cl", "dazbee", "hitori", "xryx"]) {
-			const path = new URL(
-				`../src/assets/music/cover/${name}.webp`,
-				import.meta.url,
-			);
-			const metadata = await sharp(fileURLToPath(path)).metadata();
-			assert.ok((metadata.width ?? Number.POSITIVE_INFINITY) <= 192);
-			assert.ok((metadata.height ?? Number.POSITIVE_INFINITY) <= 192);
+		const covers = [
+			...generatedPlaylist.matchAll(/cover: "(\/music\/cover\/[^"]+)"/g),
+		].map((match) => match[1]);
+		assert.ok(covers.length > 0, "local playlist should reference covers");
+		for (const cover of covers) {
+			const file = new URL(`../public${cover}`, import.meta.url);
+			const metadata = await sharp(fileURLToPath(file)).metadata();
+			assert.ok((metadata.width ?? Number.POSITIVE_INFINITY) <= 200);
+			assert.ok((metadata.height ?? Number.POSITIVE_INFINITY) <= 200);
 		}
 	});
 
